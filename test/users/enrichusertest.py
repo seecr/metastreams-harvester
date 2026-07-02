@@ -32,86 +32,107 @@ class EnrichUserTest(SeecrTestCase):
     @stdout_replaced
     def setUp(self):
         SeecrTestCase.setUp(self)
-        harvesterData = CallTrace(returnValues={'getDomainIds':['d1', 'd2', 'd3', 'd4', 'd5']})
-        self.grp, self.pwd, self.uinf, self.userEnricher = _initializeData(self.tempdir, harvesterData)
-        self.pwd.addUser('user1', 'password1')
-        self.uinf.setUserInfo('user1', {'fullname':'Nr. 1.'})
-        self.grp.newGroup().setName('Group 1').addUsername('user1').addDomainId('d1').addDomainId('d2')
-        self.grp.newGroup().setName('Group 2').addUsername('user1').addDomainId('d2')
-        self.grp.newGroup().setName('Group 3').addDomainId('d3')
+        harvesterData = CallTrace(
+            returnValues={"getDomainIds": ["d1", "d2", "d3", "d4", "d5"]}
+        )
+        self.grp, self.pwd, self.uinf, self.userEnricher = _initializeData(
+            self.tempdir, harvesterData
+        )
+        self.pwd.addUser("user1", "password1")
+        self.uinf.setUserInfo("user1", {"fullname": "Nr. 1."})
+        self.grp.newGroup().setName("Group 1").addUsername("user1").addDomainId(
+            "d1"
+        ).addDomainId("d2")
+        self.grp.newGroup().setName("Group 2").addUsername("user1").addDomainId("d2")
+        self.grp.newGroup().setName("Group 3").addDomainId("d3")
 
     def testEnrichUserNormal(self):
-        one = MyUser('user1')
+        one = MyUser("user1")
         self.userEnricher.enrichUser(one)
-        self.assertEqual(['Group 1', 'Group 2'], sorted([g.name for g in one.listMyGroups()]))
-        self.assertEqual(['Group 1', 'Group 2'], sorted([g.name for g in one.listAllGroups()]))
-        self.assertEqual(['user1'], one.listAllUsernames())
-        self.assertEqual(['d1', 'd2'], one.listDomainIds())
+        self.assertEqual(
+            ["Group 1", "Group 2"], sorted([g.name for g in one.listMyGroups()])
+        )
+        self.assertEqual(
+            ["Group 1", "Group 2"], sorted([g.name for g in one.listAllGroups()])
+        )
+        self.assertEqual(["user1"], one.listAllUsernames())
+        self.assertEqual(["d1", "d2"], one.listDomainIds())
         self.assertEqual("Nr. 1.", one.getFullname())
         self.assertFalse(one.isAdmin())
 
     def testChaningNameWontWork(self):
-        one = MyUser('user1')
+        one = MyUser("user1")
         self.userEnricher.enrichUser(one)
         self.assertFalse(one.isAdmin())
-        self.assertEqual(['user1'], one.listAllUsernames())
-        one.name = 'admin'
+        self.assertEqual(["user1"], one.listAllUsernames())
+        one.name = "admin"
         self.assertFalse(one.isAdmin())
-        self.assertEqual(['user1'], one.listAllUsernames())
+        self.assertEqual(["user1"], one.listAllUsernames())
 
     def testUpdatesWillBeApplied(self):
-        one = MyUser('user1')
+        one = MyUser("user1")
         self.userEnricher.enrichUser(one)
-        self.assertEqual(['Group 1', 'Group 2'], sorted([g.name for g in one.listMyGroups()]))
-        g1 = [g for g in self.grp.listGroups() if g.name == 'Group 1'][0]
-        g1.removeUsername('user1')
-        self.assertEqual(['Group 2'], sorted([g.name for g in one.listMyGroups()]))
-
+        self.assertEqual(
+            ["Group 1", "Group 2"], sorted([g.name for g in one.listMyGroups()])
+        )
+        g1 = [g for g in self.grp.listGroups() if g.name == "Group 1"][0]
+        g1.removeUsername("user1")
+        self.assertEqual(["Group 2"], sorted([g.name for g in one.listMyGroups()]))
 
     def testEnrichUserAdmin(self):
-        adm = MyUser('admin')
+        adm = MyUser("admin")
         self.userEnricher.enrichUser(adm)
-        self.assertEqual(['Admin'], sorted([g.name for g in adm.listMyGroups()]))
-        self.assertEqual(['Admin', 'Group 1', 'Group 2', 'Group 3'], sorted([g.name for g in adm.listAllGroups()]))
-        self.assertEqual(['admin', 'user1'], adm.listAllUsernames())
+        self.assertEqual(["Admin"], sorted([g.name for g in adm.listMyGroups()]))
+        self.assertEqual(
+            ["Admin", "Group 1", "Group 2", "Group 3"],
+            sorted([g.name for g in adm.listAllGroups()]),
+        )
+        self.assertEqual(["admin", "user1"], adm.listAllUsernames())
         self.assertEqual("Metastreams Administrator", adm.getFullname())
         self.assertTrue(adm.isAdmin())
-        self.assertEqual({
-            'admin': {
-                'username': 'admin',
-                'fullname': 'Metastreams Administrator',
-                'groups': [
-                    {'name': 'Admin', 'adminGroup': True, 'domainIds': []},
-                ]},
-            'user1': {
-                'username': 'user1',
-                'fullname': 'Nr. 1.',
-                'groups': [
-                    {
-                        'name': 'Group 1',
-                        'adminGroup': False,
-                        'domainIds': ['d1', 'd2']}, 
-                    {
-                        'name': 'Group 2',
-                        'adminGroup': False,
-                        'domainIds': ['d2']},
-                ]},
-            }, adm.getAllUserData())
-        self.assertEqual(['d1', 'd2', 'd3', 'd4', 'd5'], adm.listDomainIds())
+        self.assertEqual(
+            {
+                "admin": {
+                    "username": "admin",
+                    "fullname": "Metastreams Administrator",
+                    "groups": [
+                        {"name": "Admin", "adminGroup": True, "domainIds": []},
+                    ],
+                },
+                "user1": {
+                    "username": "user1",
+                    "fullname": "Nr. 1.",
+                    "groups": [
+                        {
+                            "name": "Group 1",
+                            "adminGroup": False,
+                            "domainIds": ["d1", "d2"],
+                        },
+                        {"name": "Group 2", "adminGroup": False, "domainIds": ["d2"]},
+                    ],
+                },
+            },
+            adm.getAllUserData(),
+        )
+        self.assertEqual(["d1", "d2", "d3", "d4", "d5"], adm.listDomainIds())
 
     def testGroupChangedNowUserAdmin(self):
-        g1 = [g for g in self.grp.listGroups() if g.name == 'Group 1'][0]
+        g1 = [g for g in self.grp.listGroups() if g.name == "Group 1"][0]
         g1.adminGroup = True
 
-        user1 = MyUser('user1')
+        user1 = MyUser("user1")
         self.userEnricher.enrichUser(user1)
 
         self.assertTrue(user1.isAdmin())
 
     @stdout_replaced
     def testShowUserInfo(self):
-        harvesterData = CallTrace(returnValues={'getDomainIds':['d1', 'd2', 'd3', 'd4', 'd5']})
-        grp, pwd, uinf, userEnricher = _initializeData('{}-testShowUserInfo'.format(self.tempdir), harvesterData)
+        harvesterData = CallTrace(
+            returnValues={"getDomainIds": ["d1", "d2", "d3", "d4", "d5"]}
+        )
+        grp, pwd, uinf, userEnricher = _initializeData(
+            "{}-testShowUserInfo".format(self.tempdir), harvesterData
+        )
 
         def _addUser(name, password, **kwargs):
             pwd.addUser(name, password)
@@ -120,19 +141,43 @@ class EnrichUserTest(SeecrTestCase):
         _addUser("person1", "password 1", fullname="Person 1")
         _addUser("person2", "password 2", fullname="Person 2")
 
-        grp.newGroup().setName('Group 1').addUsername('person1').addDomainId('d1')
-        grp.newGroup().setName('Group 2').addUsername('person2').addDomainId('d2')
-        grp.newGroup().setName('Group 3').addUsername('person1').addUsername('person2').addDomainId('d3')
+        grp.newGroup().setName("Group 1").addUsername("person1").addDomainId("d1")
+        grp.newGroup().setName("Group 2").addUsername("person2").addDomainId("d2")
+        grp.newGroup().setName("Group 3").addUsername("person1").addUsername(
+            "person2"
+        ).addDomainId("d3")
 
-        adm = MyUser('admin')
+        adm = MyUser("admin")
         userEnricher.enrichUser(adm)
         self.assertTrue(adm.isAdmin())
 
-        self.assertEqual({
-            'admin': dict(username='admin', fullname='Metastreams Administrator', groups=[dict(name='Admin', adminGroup=True, domainIds=[])]),
-            'person1': dict(username='person1', fullname='Person 1', groups=[dict(name='Group 1', adminGroup=False, domainIds=['d1']), dict(name='Group 3', adminGroup=False, domainIds=['d3'])]),
-            'person2': dict(username='person2', fullname='Person 2', groups=[dict(name='Group 2', adminGroup=False, domainIds=['d2']), dict(name='Group 3', adminGroup=False, domainIds=['d3'])]),
-            }, adm.getAllUserData())
+        self.assertEqual(
+            {
+                "admin": dict(
+                    username="admin",
+                    fullname="Metastreams Administrator",
+                    groups=[dict(name="Admin", adminGroup=True, domainIds=[])],
+                ),
+                "person1": dict(
+                    username="person1",
+                    fullname="Person 1",
+                    groups=[
+                        dict(name="Group 1", adminGroup=False, domainIds=["d1"]),
+                        dict(name="Group 3", adminGroup=False, domainIds=["d3"]),
+                    ],
+                ),
+                "person2": dict(
+                    username="person2",
+                    fullname="Person 2",
+                    groups=[
+                        dict(name="Group 2", adminGroup=False, domainIds=["d2"]),
+                        dict(name="Group 3", adminGroup=False, domainIds=["d3"]),
+                    ],
+                ),
+            },
+            adm.getAllUserData(),
+        )
+
 
 class MyUser(object):
     def __init__(self, name):

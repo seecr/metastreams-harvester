@@ -30,6 +30,7 @@ from os.path import isdir, isfile, join
 
 from meresco.harvester.datastore import DataStore
 
+
 class DataStoreTest(SeecrTestCase):
     def setUp(self):
         SeecrTestCase.setUp(self)
@@ -37,26 +38,33 @@ class DataStoreTest(SeecrTestCase):
         self.store = DataStore(self.tempdir)
 
     def testStoreInDirectory(self):
-        self.store.addData('mijnidentifier', 'datatype', {'mijn':'data'})
-        self.assertTrue(self.store.exists('mijnidentifier', 'datatype'))
-        self.assertTrue(isdir(join(self.tempdir, 'mijnidentifier')))
-        self.assertTrue(isfile(join(self.tempdir, 'mijnidentifier', '{}.{}'.format('mijnidentifier', 'datatype'))))
+        self.store.addData("mijnidentifier", "datatype", {"mijn": "data"})
+        self.assertTrue(self.store.exists("mijnidentifier", "datatype"))
+        self.assertTrue(isdir(join(self.tempdir, "mijnidentifier")))
+        self.assertTrue(
+            isfile(
+                join(
+                    self.tempdir,
+                    "mijnidentifier",
+                    "{}.{}".format("mijnidentifier", "datatype"),
+                )
+            )
+        )
 
     def testListData(self):
-        self.store.addData('nr:1', 'datatype', {'mijn':'data'})
-        self.store.addData('nr:2', 'datatype', {'mijn':'data'})
-        self.store.addData('nr:3', 'other', {'mijn':'data'})
-        self.assertEqual(['nr:1', 'nr:2'], self.store.listForDatatype('datatype'))
+        self.store.addData("nr:1", "datatype", {"mijn": "data"})
+        self.store.addData("nr:2", "datatype", {"mijn": "data"})
+        self.store.addData("nr:3", "other", {"mijn": "data"})
+        self.assertEqual(["nr:1", "nr:2"], self.store.listForDatatype("datatype"))
 
     def testDeleteData(self):
-        self.store.addData('mijnidentifier_1', 'datatype_1', {'mijn':'data'})
-        self.store.addData('mijnidentifier_1', 'datatype_2', {'mijn':'data'})
-        self.store.addData('mijnidentifier_2', 'datatype_1', {'mijn':'data'})
-        self.assertTrue(self.store.exists('mijnidentifier_1', 'datatype_1'))
-        self.assertTrue(self.store.exists('mijnidentifier_1', 'datatype_2'))
-        self.assertTrue(self.store.exists('mijnidentifier_2', 'datatype_1'))
+        self.store.addData("mijnidentifier_1", "datatype_1", {"mijn": "data"})
+        self.store.addData("mijnidentifier_1", "datatype_2", {"mijn": "data"})
+        self.store.addData("mijnidentifier_2", "datatype_1", {"mijn": "data"})
+        self.assertTrue(self.store.exists("mijnidentifier_1", "datatype_1"))
+        self.assertTrue(self.store.exists("mijnidentifier_1", "datatype_2"))
+        self.assertTrue(self.store.exists("mijnidentifier_2", "datatype_1"))
         self.store.deleteData("mijnidentifier_1", "datatype_1")
-        self.assertFalse(self.store.exists('mijnidentifier_1', 'datatype_1'))
-        self.assertTrue(self.store.exists('mijnidentifier_1', 'datatype_2'))
-        self.assertTrue(self.store.exists('mijnidentifier_2', 'datatype_1'))
-
+        self.assertFalse(self.store.exists("mijnidentifier_1", "datatype_1"))
+        self.assertTrue(self.store.exists("mijnidentifier_1", "datatype_2"))
+        self.assertTrue(self.store.exists("mijnidentifier_2", "datatype_1"))

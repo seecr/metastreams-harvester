@@ -39,59 +39,82 @@ from ._useractions import UserActions
 from .passwordfile2 import PasswordFile2
 from ._userinfo import UserInfo
 
-UserGroupInfo = namedtuple('UserGroupInfo', ['basicHtmlObserver', 'dynamicHtmlObserver', 'actions', 'excludedPaths'])
+UserGroupInfo = namedtuple(
+    "UserGroupInfo",
+    ["basicHtmlObserver", "dynamicHtmlObserver", "actions", "excludedPaths"],
+)
+
 
 def _initializeData(stateDir, harvesterData):
     groupStorage = GroupStorage(stateDir)
-    passwordFile = PasswordFile2(join(stateDir, 'passwd'))
-    userInfo = UserInfo(join(stateDir, 'userinfo'))
+    passwordFile = PasswordFile2(join(stateDir, "passwd"))
+    userInfo = UserInfo(join(stateDir, "userinfo"))
     adminGroups = [g for g in groupStorage.listGroups() if g.adminGroup]
     if not adminGroups:
-        adminGroup = groupStorage.newGroup().setName('Admin')
+        adminGroup = groupStorage.newGroup().setName("Admin")
         adminGroup.adminGroup = True
         adminGroups.append(adminGroup)
     if passwordFile.listUsernames() == []:
-        pwd = ''.join(choice(string.digits + string.ascii_letters) for i in range(15))
-        passwordFile.addUser('admin', pwd)
+        pwd = "".join(choice(string.digits + string.ascii_letters) for i in range(15))
+        passwordFile.addUser("admin", pwd)
         print('Created user "admin" with password:', pwd)
-        userInfo.setUserInfo('admin', {'fullname': 'Metastreams Administrator'})
-        adminGroups[0].addUsername('admin')
+        userInfo.setUserInfo("admin", {"fullname": "Metastreams Administrator"})
+        adminGroups[0].addUsername("admin")
 
-    enrichUser = be((EnrichUser(),
-        (passwordFile,),
-        (groupStorage,),
-        (userInfo,),
-        (harvesterData,),
-    ))
+    enrichUser = be(
+        (
+            EnrichUser(),
+            (passwordFile,),
+            (groupStorage,),
+            (userInfo,),
+            (harvesterData,),
+        )
+    )
     return groupStorage, passwordFile, userInfo, enrichUser
 
+
 def initializeUserGroupManagement(stateDir, harvesterData):
-    groupStorage, passwordFile, userInfo, enrichUser = _initializeData(stateDir, harvesterData)
-    basicHtmlObserver = be((Transparent(),
-        (passwordFile,),
-        (enrichUser,),
-    ))
-    dynamicHtmlObserver = be((Transparent(),
-        # TODO: remove, use user
-        (groupStorage,),
-        (passwordFile,),
-    ))
-    actions = be((Transparent(),
-        (PathFilter('/groups.action'),
-            (GroupActions(),
-                (groupStorage,),
-            )
-        ),
-        (PathFilter('/users.action'),
-            (UserActions(),
-                (passwordFile,),
-                (userInfo,),
-            )
+    groupStorage, passwordFile, userInfo, enrichUser = _initializeData(
+        stateDir, harvesterData
+    )
+    basicHtmlObserver = be(
+        (
+            Transparent(),
+            (passwordFile,),
+            (enrichUser,),
         )
-    ))
-    excludedPaths = ['/users.action', '/groups.action']
+    )
+    dynamicHtmlObserver = be(
+        (
+            Transparent(),
+            # TODO: remove, use user
+            (groupStorage,),
+            (passwordFile,),
+        )
+    )
+    actions = be(
+        (
+            Transparent(),
+            (
+                PathFilter("/groups.action"),
+                (
+                    GroupActions(),
+                    (groupStorage,),
+                ),
+            ),
+            (
+                PathFilter("/users.action"),
+                (
+                    UserActions(),
+                    (passwordFile,),
+                    (userInfo,),
+                ),
+            ),
+        )
+    )
+    excludedPaths = ["/users.action", "/groups.action"]
 
     return UserGroupInfo(basicHtmlObserver, dynamicHtmlObserver, actions, excludedPaths)
 
 
-__all__ = ['initializeUserGroupManagement']
+__all__ = ["initializeUserGroupManagement"]

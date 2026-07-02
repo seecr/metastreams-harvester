@@ -41,15 +41,16 @@ from meresco.harvester.timedprocess import TimedProcess
 from os.path import join
 from time import sleep
 
+
 class TimedProcessTest(SeecrTestCase):
 
     def testSuccess(self):
-        with open(self.tempfile,'w') as fd:
+        with open(self.tempfile, "w") as fd:
             fd.write("""import sys
 sys.exit(123)""")
 
         tp = TimedProcess()
-        process = tp.executeScript(['python', self.tempfile], 10)
+        process = tp.executeScript(["python", self.tempfile], 10)
         while process.poll() is None:
             sleep(0.1)
         exitstatus = tp.stopScript(process)
@@ -58,31 +59,33 @@ sys.exit(123)""")
         self.assertEqual(123, exitstatus)
 
     def testSuccessParameters(self):
-        with open(self.tempfile,'w') as fd:
+        with open(self.tempfile, "w") as fd:
             fd.write("""import sys
 with open('%s', 'w') as fp: fp.write(str(len(sys.argv[1:])))
-""" % join(self.tempdir, 'output.txt'))
+""" % join(self.tempdir, "output.txt"))
 
         tp = TimedProcess()
-        process = tp.executeScript(['python', self.tempfile, 'it','is','difficult'], 10)
+        process = tp.executeScript(
+            ["python", self.tempfile, "it", "is", "difficult"], 10
+        )
         while process.poll() is None:
             sleep(0.1)
         exitstatus = tp.stopScript(process)
         self.assertFalse(tp.wasTimeout())
         self.assertTrue(tp.wasSuccess())
-        with open(join(self.tempdir, 'output.txt')) as fp:
-            self.assertEqual('3', fp.read())
+        with open(join(self.tempdir, "output.txt")) as fp:
+            self.assertEqual("3", fp.read())
         self.assertEqual(0, exitstatus)
 
     @stdout_replaced
     def testTimeout(self):
-        with open(self.tempfile,'w') as fd:
+        with open(self.tempfile, "w") as fd:
             fd.write("""while True:
     pass
 """)
 
         tp = TimedProcess()
-        process = tp.executeScript(['python', self.tempfile], 1)
+        process = tp.executeScript(["python", self.tempfile], 1)
         while process.poll() is None:
             sleep(0.1)
         exitstatus = tp.stopScript(process)

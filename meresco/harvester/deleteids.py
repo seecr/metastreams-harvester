@@ -40,6 +40,7 @@ from meresco.core import Observable
 
 from .mapping import Upload
 
+
 class DeleteIds(Observable):
     def __init__(self, repository):
         Observable.__init__(self)
@@ -67,7 +68,9 @@ class DeleteIds(Observable):
                     ids.remove(id)
                 except:
                     xtype, xval, xtb = sys.exc_info()
-                    errorMessage = '|'.join(map(str.strip,format_exception(xtype, xval, xtb)))
+                    errorMessage = "|".join(
+                        map(str.strip, format_exception(xtype, xval, xtb))
+                    )
                     self.do.logError(errorMessage, id=id)
                     raise
         finally:

@@ -26,24 +26,26 @@
 import pathlib
 import json
 
-__all__ = ['GustosHarvesterSum']
+__all__ = ["GustosHarvesterSum"]
+
 
 class GustosHarvesterSum:
     def __init__(self, stateDir, domainId):
-        self._path = pathlib.Path(stateDir)/domainId
+        self._path = pathlib.Path(stateDir) / domainId
         self._domainId = domainId
 
     def values(self):
         count = {}
-        for c in self._path.glob('*.count'):
+        for c in self._path.glob("*.count"):
             try:
                 data = json.loads(c.read_text())
                 for k, v in data.items():
                     current = count.get(k, 0)
-                    count[k] = current+v
+                    count[k] = current + v
             except ValueError:
                 pass
-        return {f'Harvester ({self._domainId})':
-                {'Overall count':
-                    {k:{'count': v} for k,v in count.items()}}}
-
+        return {
+            f"Harvester ({self._domainId})": {
+                "Overall count": {k: {"count": v} for k, v in count.items()}
+            }
+        }

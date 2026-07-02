@@ -194,7 +194,7 @@ class StartHarvester(object):
             help=SUPPRESS_HELP,
         )
 
-        (options, args) = self.parser.parse_args()
+        options, args = self.parser.parse_args()
         for opt in ["serverUrl"]:
             if not getattr(options, opt, None):
                 raise ValueError("Missing option: %s" % repr(opt))
@@ -222,7 +222,7 @@ class StartHarvester(object):
                 try:
                     readers, _, _ = select(list(processes.keys()), [], [])
                 except error as e:
-                    (errno, description) = e.args
+                    errno, description = e.args
                     if errno == EINTR:
                         pass
                     else:

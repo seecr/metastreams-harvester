@@ -66,7 +66,11 @@ class TimedProcess(object):
         self.timer.cancel()
 
     def timedOut(self):
-        print('Process %s with args "%s" timed out after %s seconds and will be terminated.' % (self._pid, self._args, self._timeout), flush=True)
+        print(
+            'Process %s with args "%s" timed out after %s seconds and will be terminated.'
+            % (self._pid, self._args, self._timeout),
+            flush=True,
+        )
         self._wasTimeout = True
         self.terminate()
 
@@ -89,4 +93,3 @@ class TimedProcess(object):
         process.stdout.close()
         process.stderr.close()
         return process.returncode
-

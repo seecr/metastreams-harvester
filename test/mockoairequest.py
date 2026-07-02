@@ -37,9 +37,10 @@ from urllib.parse import urlencode
 from meresco.harvester.oairequest import OaiRequest
 from lxml.etree import parse
 
+
 class MockOaiRequest(OaiRequest):
     def __init__(self, url):
-        OaiRequest.__init__(self,url)
+        OaiRequest.__init__(self, url)
         self._createMapping()
 
     def _request(self, argslist, **kwargs):
@@ -52,7 +53,7 @@ class MockOaiRequest(OaiRequest):
         return self._mapping[urlencode(argslist)]
 
     def _createMapping(self):
-        with open(join(self._url, 'mapping.txt'), 'r') as f:
+        with open(join(self._url, "mapping.txt"), "r") as f:
             self._mapping = {}
             while 1:
                 request = f.readline().strip()
@@ -60,4 +61,3 @@ class MockOaiRequest(OaiRequest):
                 if not request or not responsefile:
                     break
                 self._mapping[request] = join(self._url, responsefile)
-

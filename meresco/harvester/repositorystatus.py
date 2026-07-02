@@ -41,7 +41,6 @@ from .constants import INVALID_DATA_MESSAGES_DIR
 from .ids import readIds
 from weightless.core import asList
 
-
 NUMBERS_RE = compile(r".*Harvested/Uploaded/Deleted/Total:\s*(\d+)/(\d+)/(\d+)/(\d+).*")
 
 

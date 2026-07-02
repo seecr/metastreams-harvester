@@ -41,21 +41,30 @@ import sys
 INVALID_COMPONENT = 1
 INVALID_DATA = 2
 
+
 class UploaderException(Exception):
     def __init__(self, uploadId, message):
         Exception.__init__(self, 'uploadId: "%s", message: "%s"' % (uploadId, message))
         self.uploadId = uploadId
         self.originalMessage = message
 
+
 class InvalidComponentException(UploaderException):
     pass
+
 
 class InvalidDataException(UploaderException):
     pass
 
+
 class TooMuchInvalidDataException(UploaderException):
     def __init__(self, uploadId, maxIgnore):
-        UploaderException.__init__(self, uploadId, "Exceeded maximum number (%d) of invalid data records." % maxIgnore)
+        UploaderException.__init__(
+            self,
+            uploadId,
+            "Exceeded maximum number (%d) of invalid data records." % maxIgnore,
+        )
+
 
 class VirtualUploader(object):
     def __init__(self, eventlogger):
@@ -88,23 +97,24 @@ class VirtualUploader(object):
         self._logger.logLine(*args, **kwargs)
 
     def _logDelete(self, anId):
-        self._logLine('DELETE', "Delete document", id=anId)
+        self._logLine("DELETE", "Delete document", id=anId)
 
     def _logWarning(self, *args, **kwargs):
         self._logger.logWarning(*args, **kwargs)
+
 
 class UploaderFactory(object):
     def __init__(self):
         from .sruupdateuploader import SruUpdateUploader
         from .compositeuploader import CompositeUploader
         from .filesystemuploader import FileSystemUploader
+
         self.mapping = {
-            'sruUpdate': SruUpdateUploader,
-            'composite': CompositeUploader,
-            'filesystem': FileSystemUploader
-            }
+            "sruUpdate": SruUpdateUploader,
+            "composite": CompositeUploader,
+            "filesystem": FileSystemUploader,
+        }
 
     def createUploader(self, target, logger, collection):
         uploaderClass = self.mapping[target.targetType]
         return uploaderClass(target, logger, collection)
-

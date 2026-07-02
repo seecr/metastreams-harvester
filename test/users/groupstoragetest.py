@@ -29,6 +29,7 @@ from metastreams.users import GroupStorage
 from os import listdir
 from os.path import join
 
+
 class GroupStorageTest(SeecrTestCase):
 
     def testCreateStorage(self):
@@ -41,7 +42,9 @@ class GroupStorageTest(SeecrTestCase):
 
         g = gs.newGroup()
         self.assertEqual(1, len(gs.listGroups()))
-        self.assertEqual(g.identifier, [each.split(".",1)[0] for each in listdir(self.tempdir)][0])
+        self.assertEqual(
+            g.identifier, [each.split(".", 1)[0] for each in listdir(self.tempdir)][0]
+        )
 
     def testGetGroup(self):
         gs = GroupStorage(self.tempdir)
@@ -49,7 +52,7 @@ class GroupStorageTest(SeecrTestCase):
         g2 = gs.getGroup(g.identifier)
         self.assertEqual(g.identifier, g2.identifier)
 
-        self.assertRaises(KeyError, gs.getGroup,"does-not-exist")
+        self.assertRaises(KeyError, gs.getGroup, "does-not-exist")
 
     def testGroupAttributes(self):
         gs = GroupStorage(self.tempdir)
@@ -62,10 +65,10 @@ class GroupStorageTest(SeecrTestCase):
         # Usernames
         self.assertEqual([], g.usernames)
         g.addUsername("Harry")
-        self.assertEqual(['Harry'], g.usernames)
+        self.assertEqual(["Harry"], g.usernames)
 
         g2 = gs.getGroup(g.identifier)
-        self.assertEqual(['Harry'], g2.usernames)
+        self.assertEqual(["Harry"], g2.usernames)
 
         g.removeUsername("Henk")
         g.removeUsername("Harry")
@@ -75,10 +78,10 @@ class GroupStorageTest(SeecrTestCase):
         # DomainIds
         self.assertEqual([], g.domainIds)
         g.addDomainId("Prutsers")
-        self.assertEqual(['Prutsers'], g.domainIds)
+        self.assertEqual(["Prutsers"], g.domainIds)
 
         g2 = gs.getGroup(g.identifier)
-        self.assertEqual(['Prutsers'], g2.domainIds)
+        self.assertEqual(["Prutsers"], g2.domainIds)
 
         g.removeDomainId("Klojo's")
         g.removeDomainId("Prutsers")
@@ -90,38 +93,49 @@ class GroupStorageTest(SeecrTestCase):
         g = gs.newGroup()
         g.addDomainId("Linux")
         self.assertEqual([], gs.groupsForDomainId("Windows"))
-        self.assertEqual([g.identifier], [each.identifier for each in gs.groupsForDomainId("Linux")])
+        self.assertEqual(
+            [g.identifier], [each.identifier for each in gs.groupsForDomainId("Linux")]
+        )
 
         g2 = gs.newGroup()
         g2.addDomainId("Linux")
-        self.assertEqual(set([g.identifier, g2.identifier]), set([each.identifier for each in gs.groupsForDomainId("Linux")]))
+        self.assertEqual(
+            set([g.identifier, g2.identifier]),
+            set([each.identifier for each in gs.groupsForDomainId("Linux")]),
+        )
 
     def testGroupsForUser(self):
         gs = GroupStorage(self.tempdir)
         g = gs.newGroup()
         g.addUsername("Harry")
         self.assertEqual([], gs.groupsForUser("Bert"))
-        self.assertEqual([g.identifier], [each.identifier for each in gs.groupsForUser("Harry")])
+        self.assertEqual(
+            [g.identifier], [each.identifier for each in gs.groupsForUser("Harry")]
+        )
 
         g2 = gs.newGroup()
         g2.addUsername("Bert")
         g2.addUsername("Harry")
-        self.assertEqual([g2.identifier], [each.identifier for each in gs.groupsForUser("Bert")])
-        self.assertEqual(set([g.identifier, g2.identifier]), set([each.identifier for each in gs.groupsForUser("Harry")]))
+        self.assertEqual(
+            [g2.identifier], [each.identifier for each in gs.groupsForUser("Bert")]
+        )
+        self.assertEqual(
+            set([g.identifier, g2.identifier]),
+            set([each.identifier for each in gs.groupsForUser("Harry")]),
+        )
 
     def testMoreAttributes(self):
         gs = GroupStorage(self.tempdir)
         g = gs.newGroup()
-        self.assertEqual('', g.name)
+        self.assertEqual("", g.name)
         self.assertEqual(False, g.adminGroup)
         self.assertEqual(None, g.logoUrl)
 
-        g.name = 'New name'
+        g.name = "New name"
         g.adminGroup = True
-        g.logoUrl = '/var/seecr.png'
+        g.logoUrl = "/var/seecr.png"
 
         reloaded = gs.getGroup(g.identifier)
         self.assertEqual(True, reloaded.adminGroup)
-        self.assertEqual('New name', reloaded.name)
-        self.assertEqual('/var/seecr.png', reloaded.logoUrl)
-
+        self.assertEqual("New name", reloaded.name)
+        self.assertEqual("/var/seecr.png", reloaded.logoUrl)

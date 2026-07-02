@@ -28,15 +28,16 @@ import re
 
 from ._actions import check_and_parse, response
 
+
 class UserActions(PostActions):
     def __init__(self, **kwargs):
         PostActions.__init__(self, **kwargs)
-        self.registerAction('createUser', self._createUser)
-        self.registerAction('removeUser', self._removeUser)
-        self.registerAction('changePassword', self._changePassword)
-        self.registerAction('updateUser', self._updateUser)
+        self.registerAction("createUser", self._createUser)
+        self.registerAction("removeUser", self._removeUser)
+        self.registerAction("changePassword", self._changePassword)
+        self.registerAction("updateUser", self._updateUser)
 
-    @check_and_parse('username', 'password', userCheck='admin')
+    @check_and_parse("username", "password", userCheck="admin")
     def _createUser(self, data, **kwargs):
         usernameErrorMessage = yield self.usernameCheck(data.username)
         if usernameErrorMessage is not None:
@@ -52,7 +53,7 @@ class UserActions(PostActions):
         self.call.addUser(username=data.username, password=data.password)
         yield response(True, username=data.username)
 
-    @check_and_parse('username', userCheck='admin')
+    @check_and_parse("username", userCheck="admin")
     def _removeUser(self, data, user, **kwargs):
         if data.username == user.name:
             yield response(False, message="Cannot remove self")
@@ -61,15 +62,19 @@ class UserActions(PostActions):
             self.do.removeUser(username=data.username)
         yield response(True)
 
-    @check_and_parse('username', 'oldPassword', 'newPassword', 'retypedPassword', userCheck='user')
+    @check_and_parse(
+        "username", "oldPassword", "newPassword", "retypedPassword", userCheck="user"
+    )
     def _changePassword(self, user, data, **kwargs):
         if not user.isAdmin() and user.name != data.username:
-            yield response(False, message='Not allowed.')
+            yield response(False, message="Not allowed.")
             return
 
         if not user.isAdmin():
-            if not self.call.validateUser(username=data.username, password=data.oldPassword):
-                yield response(False, message='Oldpassword not correct.')
+            if not self.call.validateUser(
+                username=data.username, password=data.oldPassword
+            ):
+                yield response(False, message="Oldpassword not correct.")
                 return
 
         if user.isAdmin():
@@ -87,12 +92,12 @@ class UserActions(PostActions):
         self.do.setPassword(username=data.username, password=data.newPassword)
         yield response(True, username=data.username)
 
-    @check_and_parse('username', 'fullname', userCheck='user')
+    @check_and_parse("username", "fullname", userCheck="user")
     def _updateUser(self, user, data, **kwargs):
         if not user.isAdmin() and user.name != data.username:
-            yield response(False, message='Not allowed')
+            yield response(False, message="Not allowed")
             return
-        self.do.addUserInfo(username=data.username, data={'fullname': data.fullname})
+        self.do.addUserInfo(username=data.username, data={"fullname": data.fullname})
         yield response(True, username=data.username)
 
     def _passwordCheck(self, password):
@@ -109,11 +114,13 @@ class UserActions(PostActions):
         return None
         yield
 
+
 def passwordCheck(password):
     result = password is not None and len(password) >= 8
     if not result:
         raise ValueError("Password invalid, should be at least 8 characters")
 
-USERNAME_RE = re.compile(r'^[A-Za-z](:?[A-Za-z_\-0-9]){2,}$')
 
-__all__ = ['UserActions', 'passwordCheck']
+USERNAME_RE = re.compile(r"^[A-Za-z](:?[A-Za-z_\-0-9]){2,}$")
+
+__all__ = ["UserActions", "passwordCheck"]

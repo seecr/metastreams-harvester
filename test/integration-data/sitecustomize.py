@@ -25,4 +25,5 @@
 ## end license ##
 
 from sys import setdefaultencoding
-setdefaultencoding('utf-8')
+
+setdefaultencoding("utf-8")

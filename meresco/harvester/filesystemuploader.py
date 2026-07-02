@@ -61,6 +61,7 @@ OAI_ENVELOPE = """<?xml version="1.0"?>
     <GetRecord>%(recordData)s</GetRecord>
 </OAI-PMH>"""
 
+
 class FileSystemUploader(VirtualUploader):
 
     def __init__(self, aTarget, aLogger, aCollection):
@@ -90,35 +91,41 @@ class FileSystemUploader(VirtualUploader):
         if not self._target.oaiEnvelope:
             return anUpload.record
         envelopedata = {
-            'identifier': xmlEscape(anUpload.recordIdentifier),
-            'metadataPrefix': xmlEscape(str(anUpload.repository.metadataPrefix)),
-            'baseurl': xmlEscape(str(anUpload.repository.baseurl)),
-            'responseDate': self.tznow(),
-            'recordData': lxmltostring(anUpload.record)
+            "identifier": xmlEscape(anUpload.recordIdentifier),
+            "metadataPrefix": xmlEscape(str(anUpload.repository.metadataPrefix)),
+            "baseurl": xmlEscape(str(anUpload.repository.baseurl)),
+            "responseDate": self.tznow(),
+            "recordData": lxmltostring(anUpload.record),
         }
-        return parse(StringIO(OAI_ENVELOPE % envelopedata), XMLParser(ns_clean=True)).getroot()
+        return parse(
+            StringIO(OAI_ENVELOPE % envelopedata), XMLParser(ns_clean=True)
+        ).getroot()
 
     def _properFilename(self, anId):
-        if anId in ['.', '..'] or chr(0) in anId or len(anId) > 255 or \
-            len(anId) == 0:
+        if anId in [".", ".."] or chr(0) in anId or len(anId) > 255 or len(anId) == 0:
             anId = "_malformed_id." + str(time())
-        return str(anId).replace(os.path.sep, '_SLASH_') + ".record"
+        return str(anId).replace(os.path.sep, "_SLASH_") + ".record"
 
     def _filenameFor(self, anUpload):
         filename = self._properFilename(anUpload.id)
-        return os.path.join(self._target.path, anUpload.repository.repositoryGroupId, anUpload.repository.id, filename)
+        return os.path.join(
+            self._target.path,
+            anUpload.repository.repositoryGroupId,
+            anUpload.repository.id,
+            filename,
+        )
 
     def delete(self, anUpload):
         filename = self._filenameFor(anUpload)
         if not self._target.oaiEnvelope:
             os.path.isfile(filename) and os.remove(filename)
-            with open(os.path.join(self._target.path, 'deleted_records'),'a') as f:
-                f.write('%s\n' % escapeFilename(anUpload.id))
+            with open(os.path.join(self._target.path, "deleted_records"), "a") as f:
+                f.write("%s\n" % escapeFilename(anUpload.id))
         else:
             xmlResult = self._createOutput(anUpload)
-            with open(filename, 'w') as fd:
+            with open(filename, "w") as fd:
                 fd.write(lxmltostring(xmlResult))
         self._logDelete(anUpload.id)
 
     def info(self):
-        return 'Writing records to path:%s' % (self._target.path)
+        return "Writing records to path:%s" % (self._target.path)

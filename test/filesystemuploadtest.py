@@ -49,6 +49,7 @@ from meresco.harvester.namespaces import namespaces, xpathFirst, xpath
 from oairequesttest import oaiResponse
 from meresco.components import lxmltostring
 
+
 class FileSystemUploaderTest(SeecrTestCase):
 
     def setUp(self):
@@ -65,69 +66,91 @@ class FileSystemUploaderTest(SeecrTestCase):
 
     def testFilenameForId(self):
         def getFilename(anId):
-            repository = CallTrace('Repository')
-            repository.repositoryGroupId = 'groupId'
-            repository.id = 'repositoryId'
+            repository = CallTrace("Repository")
+            repository.repositoryGroupId = "groupId"
+            repository.id = "repositoryId"
 
             upload = Upload(repository=repository)
             upload.id = anId
             return self.uploader._filenameFor(upload)
 
-        self.assertEqual(self.tempdir + '/groupId/repositoryId/aa:bb_SLASH_cc.dd.record', getFilename('aa:bb/cc.dd'))
-        self.assertTrue(getFilename('.').startswith(self.tempdir + '/groupId/repositoryId/_malformed_id.'))
-        self.assertTrue(getFilename('..').startswith(self.tempdir + '/groupId/repositoryId/_malformed_id.'))
-        self.assertTrue(getFilename('').startswith(self.tempdir + '/groupId/repositoryId/_malformed_id.'))
-        self.assertTrue(getFilename('a'*256).startswith(self.tempdir + '/groupId/repositoryId/_malformed_id.'))
+        self.assertEqual(
+            self.tempdir + "/groupId/repositoryId/aa:bb_SLASH_cc.dd.record",
+            getFilename("aa:bb/cc.dd"),
+        )
+        self.assertTrue(
+            getFilename(".").startswith(
+                self.tempdir + "/groupId/repositoryId/_malformed_id."
+            )
+        )
+        self.assertTrue(
+            getFilename("..").startswith(
+                self.tempdir + "/groupId/repositoryId/_malformed_id."
+            )
+        )
+        self.assertTrue(
+            getFilename("").startswith(
+                self.tempdir + "/groupId/repositoryId/_malformed_id."
+            )
+        )
+        self.assertTrue(
+            getFilename("a" * 256).startswith(
+                self.tempdir + "/groupId/repositoryId/_malformed_id."
+            )
+        )
 
     def testDeleteWithoutOaiEnvelope(self):
-        recordFile = join(self.tempdir, 'id.record')
-        os.system('touch ' + recordFile)
+        recordFile = join(self.tempdir, "id.record")
+        os.system("touch " + recordFile)
         self.assertTrue(isfile(recordFile))
         self.uploader._filenameFor = lambda *args: recordFile
         self.target.oaiEnvelope = False
 
-        repository = CallTrace('Repository')
-        repository.repositoryGroupId = 'groupId'
-        repository.id = 'repositoryId'
-
+        repository = CallTrace("Repository")
+        repository.repositoryGroupId = "groupId"
+        repository.id = "repositoryId"
 
         upload = Upload(repository=repository)
-        upload.id = 'id'
+        upload.id = "id"
 
         self.uploader.delete(upload)
 
-        DELETED_RECORDS = join(self.tempdir, 'deleted_records')
+        DELETED_RECORDS = join(self.tempdir, "deleted_records")
 
         self.assertTrue(isfile(DELETED_RECORDS))
         with open(DELETED_RECORDS) as fp:
-            self.assertEqual(['id\n'], fp.readlines())
+            self.assertEqual(["id\n"], fp.readlines())
         self.assertFalse(isfile(recordFile))
 
-        upload.id = 'second:id'
+        upload.id = "second:id"
         self.uploader.delete(upload)
         with open(DELETED_RECORDS) as fp:
-            self.assertEqual(['id\n', 'second:id\n'], fp.readlines())
+            self.assertEqual(["id\n", "second:id\n"], fp.readlines())
 
     def testDeleteWithOaiEnvelope(self):
-        RECORD_FILENAME = join(self.tempdir, 'id.record')
+        RECORD_FILENAME = join(self.tempdir, "id.record")
         self.uploader._filenameFor = lambda *args: RECORD_FILENAME
         self.uploader.tznow = lambda: "VANDAAG_EN_NU"
         self.target.oaiEnvelope = True
 
-        repository = CallTrace('Repository')
-        repository.repositoryGroupId = 'groupId'
-        repository.metadataPrefix = 'oai_dc'
+        repository = CallTrace("Repository")
+        repository.repositoryGroupId = "groupId"
+        repository.metadataPrefix = "oai_dc"
         repository.baseurl = "http://repository"
-        repository.id = 'repositoryId'
+        repository.id = "repositoryId"
 
-        upload = Upload(repository=repository, oaiResponse=oaiResponse(identifier='id.record', deleted=True))
+        upload = Upload(
+            repository=repository,
+            oaiResponse=oaiResponse(identifier="id.record", deleted=True),
+        )
 
         self.assertFalse(isfile(RECORD_FILENAME))
         self.uploader.delete(upload)
         self.assertTrue(isfile(RECORD_FILENAME))
 
         with open(RECORD_FILENAME) as f:
-            self.assertEqualsWS("""<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+            self.assertEqualsWS(
+                """<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
     <responseDate>VANDAAG_EN_NU</responseDate>
     <request verb="GetRecord" metadataPrefix="oai_dc" identifier="id.record">http://repository</request>
     <GetRecord>
@@ -138,11 +161,12 @@ class FileSystemUploaderTest(SeecrTestCase):
             </header>
         </record>
     </GetRecord>
-</OAI-PMH>""", f.read())
-
+</OAI-PMH>""",
+                f.read(),
+            )
 
     def testSend(self):
-        recordFile = self.tempdir + '/group/repo/id.record'
+        recordFile = self.tempdir + "/group/repo/id.record"
         self.uploader._filenameFor = lambda *args: recordFile
 
         upload = createUpload()
@@ -154,7 +178,7 @@ class FileSystemUploaderTest(SeecrTestCase):
 
     def testSendWithAbout(self):
         ABOUT = '<about xmlns="%(oai)s">abouttext</about>' % namespaces
-        recordFile = self.tempdir + '/group/repo/id.record'
+        recordFile = self.tempdir + "/group/repo/id.record"
         self.uploader._filenameFor = lambda *args: recordFile
 
         upload = createUpload(about=ABOUT)
@@ -162,12 +186,15 @@ class FileSystemUploaderTest(SeecrTestCase):
 
         self.assertTrue(isfile(recordFile))
         with open(recordFile) as fp:
-            self.assertEqual(ABOUT, lxmltostring(xpathFirst(parse(fp), '//oai:about')))
+            self.assertEqual(ABOUT, lxmltostring(xpathFirst(parse(fp), "//oai:about")))
 
     def testSendWithMultipleAbout(self):
-        ABOUT = '<about xmlns="%(oai)s">about_1</about><about xmlns="%(oai)s">about_2</about>' % namespaces
+        ABOUT = (
+            '<about xmlns="%(oai)s">about_1</about><about xmlns="%(oai)s">about_2</about>'
+            % namespaces
+        )
 
-        recordFile = self.tempdir + '/group/repo/id.record'
+        recordFile = self.tempdir + "/group/repo/id.record"
         self.uploader._filenameFor = lambda *args: recordFile
 
         upload = createUpload(about=ABOUT)
@@ -175,12 +202,14 @@ class FileSystemUploaderTest(SeecrTestCase):
 
         self.assertTrue(isfile(recordFile))
         with open(recordFile) as fp:
-            self.assertEqual(ABOUT, ''.join(lxmltostring(x) for x in xpath(parse(fp), '//oai:about')))
-
+            self.assertEqual(
+                ABOUT, "".join(lxmltostring(x) for x in xpath(parse(fp), "//oai:about"))
+            )
 
     def testSendRaisesError(self):
         def raiseError(*args, **kwargs):
-            raise Exception('Catch me')
+            raise Exception("Catch me")
+
         self.uploader._filenameFor = raiseError
 
         try:
@@ -190,36 +219,49 @@ class FileSystemUploaderTest(SeecrTestCase):
         except UploaderException:
             pass
 
-
     def testSendOaiEnvelope(self):
-        self.target.oaiEnvelope = 'true'
-        recordFile = self.tempdir + '/group/repo/id.record'
+        self.target.oaiEnvelope = "true"
+        recordFile = self.tempdir + "/group/repo/id.record"
         self.uploader._filenameFor = lambda *args: recordFile
 
         upload = createUpload()
-        upload.repository = CallTrace('Repository')
-        upload.repository.baseurl = 'http://www.example.com'
-        upload.repository.metadataPrefix = 'weird&strange'
+        upload.repository = CallTrace("Repository")
+        upload.repository.baseurl = "http://www.example.com"
+        upload.repository.metadataPrefix = "weird&strange"
 
         self.uploader.send(upload)
 
         self.assertTrue(isfile(recordFile))
         with open(recordFile) as fp:
             xmlGetRecord = parse(fp)
-            self.assertEqual('oai:ident:321', xpathFirst(xmlGetRecord, '/oai:OAI-PMH/oai:GetRecord/oai:record/oai:header/oai:identifier/text()'))
-            self.assertEqual('http://www.example.com', xpathFirst(xmlGetRecord, '/oai:OAI-PMH/oai:request/text()'))
-            self.assertEqual('weird&strange', xpathFirst(xmlGetRecord, '/oai:OAI-PMH/oai:request/@metadataPrefix'))
+            self.assertEqual(
+                "oai:ident:321",
+                xpathFirst(
+                    xmlGetRecord,
+                    "/oai:OAI-PMH/oai:GetRecord/oai:record/oai:header/oai:identifier/text()",
+                ),
+            )
+            self.assertEqual(
+                "http://www.example.com",
+                xpathFirst(xmlGetRecord, "/oai:OAI-PMH/oai:request/text()"),
+            )
+            self.assertEqual(
+                "weird&strange",
+                xpathFirst(xmlGetRecord, "/oai:OAI-PMH/oai:request/@metadataPrefix"),
+            )
 
     def testSendTwice(self):
         self.testSend()
         self.testSend()
 
+
 def createUpload(about=None):
-    repository = CallTrace('repository')
-    repository.id = 'repoId'
+    repository = CallTrace("repository")
+    repository.id = "repoId"
 
     upload = Upload(repository=repository, oaiResponse=oaiResponse(about=about))
-    upload.id = 'id'
+    upload.id = "id"
     return upload
+
 
 RECORD_WITH_ABOUT = """<record xmlns="http://www.openarchives.org/OAI/2.0/"><header><identifier>oai:id:0</identifier></header><metadata>text</metadata>%s</record>"""

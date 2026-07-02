@@ -43,52 +43,53 @@ class HarvesterDataRetrieve(Observable):
         for handler in handlers or []:
             self._handlers.append(dict(path=handler[0], handleRequest=handler[1]))
 
-        self.paths = ['/get'] + [h['path'] for h in self._handlers]
+        self.paths = ["/get"] + [h["path"] for h in self._handlers]
 
-    #path, query, fragments, arguments
+    # path, query, fragments, arguments
     def handleRequest(self, path=None, **kwargs):
         for handler in self._handlers:
-            if path and path.startswith(handler['path']):
-                yield handler['handleRequest'](path=path, **kwargs)
+            if path and path.startswith(handler["path"]):
+                yield handler["handleRequest"](path=path, **kwargs)
                 return
         yield self.handleGet(path=path, **kwargs)
 
     def handleGet(self, arguments, **kwargs):
         yield okJson
-        verb = arguments.get('verb', [None])[0]
-        messageKwargs = dict((k,values[0]) for k,values in list(arguments.items()) if k != 'verb')
+        verb = arguments.get("verb", [None])[0]
+        messageKwargs = dict(
+            (k, values[0]) for k, values in list(arguments.items()) if k != "verb"
+        )
         request = dict(**messageKwargs)
         message = None
         if verb is not None:
             message = verb[0].lower() + verb[1:]
-            request['verb'] = verb
+            request["verb"] = verb
         response = JsonDict(request=request)
         try:
             if message is None:
-                raise ValueError('badVerb')
-            if not message.startswith('get'):
-                raise ValueError('badVerb')
-            response['response']={
-                    verb: self.call.unknown(message=message, **messageKwargs)
-                }
+                raise ValueError("badVerb")
+            if not message.startswith("get"):
+                raise ValueError("badVerb")
+            response["response"] = {
+                verb: self.call.unknown(message=message, **messageKwargs)
+            }
         except NoneOfTheObserversRespond:
-            response['error'] = error('badVerb')
+            response["error"] = error("badVerb")
         except Exception as e:
-            response['error'] = error(str(e), repr(e))
+            response["error"] = error(str(e), repr(e))
         yield response.dumps()
 
 
 messages = {
-    'badDomain': 'The domain does not exist.',
-    'badVerb': 'Value of the verb argument is not a legal verb, the verb argument is missing, or the verb argument is repeated.',
-    'badArgument': 'The request includes illegal arguments, is missing required arguments, includes a repeated argument, or values for arguments have an illegal syntax.',
-    'idDoesNotExist': 'The value of an argument (id or key) is unknown or illegal.'
+    "badDomain": "The domain does not exist.",
+    "badVerb": "Value of the verb argument is not a legal verb, the verb argument is missing, or the verb argument is repeated.",
+    "badArgument": "The request includes illegal arguments, is missing required arguments, includes a repeated argument, or values for arguments have an illegal syntax.",
+    "idDoesNotExist": "The value of an argument (id or key) is unknown or illegal.",
 }
+
 
 def error(code, alternative=None):
     message = messages.get(code)
     if message is None:
-        return {'code': 'unknown', 'message': alternative or code}
-    return {'code':code, 'message': message}
-
-
+        return {"code": "unknown", "message": alternative or code}
+    return {"code": code, "message": message}

@@ -656,12 +656,10 @@ class HarvesterTest(IntegrationTestCase):
         baseUrl = join(self.integrationTempdir, "choppy_oai.xml")
         filename = "{}?verb=ListRecords&metadataPrefix=oai_dc".format(baseUrl)
         with open(filename, "w") as fp:
-            fp.write(
-                """<?xml version="1.0" encoding="UTF-8"?>
+            fp.write("""<?xml version="1.0" encoding="UTF-8"?>
             <OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd"><responseDate>2017-10-31T15:12:52Z</responseDate><request from="2017-10-04T11:52:57Z" metadataPrefix="didl_mods" verb="ListRecords">https://surfsharekit.nl/oai/hhs/</request><ListRecords><record><header><identifier>oai:surfsharekit.nl:b6ea6503-e2fc-4974-8941-2a4a405dc72f</identifier><datestamp>2017-10-04T14:16:22Z</datestamp></header><metadata><didl:DIDL xmlns:didl="urn:mpeg:mpeg21:2002:02-DIDL-NS" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
               <didl:Item> <didl:Descriptor> <didl:Statement mimeType="application/xml"> <dii:Identifier xmlns:dii="urn:mpeg:mpeg21:2002:01-DII-NS">urn:nbn:nl:hs:18-b6ea6503-e2fc-4974-8941-2a4a405dc72f</dii:Identifier>
-                                      </didl:Statement> </didl:Descrip"""
-            )
+                                      </didl:Statement> </didl:Descrip""")
 
         errorCount = len(self.gustosUdpListener.log())
         self.saveRepository(

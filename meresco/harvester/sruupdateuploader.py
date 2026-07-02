@@ -37,7 +37,12 @@
 ## end license ##
 
 from xml.sax.saxutils import escape as xmlEscape
-from .virtualuploader import VirtualUploader, UploaderException, InvalidDataException, InvalidComponentException
+from .virtualuploader import (
+    VirtualUploader,
+    UploaderException,
+    InvalidDataException,
+    InvalidComponentException,
+)
 from http.client import SERVICE_UNAVAILABLE, OK as HTTP_OK
 from urllib.request import urlopen
 from lxml.etree import parse
@@ -56,6 +61,7 @@ recordUpdate = """<?xml version="1.0" encoding="UTF-8"?>
     </srw:record>
 </ucp:updateRequest>"""
 
+
 class SruUpdateUploader(VirtualUploader):
     def __init__(self, sruUpdateTarget, eventlogger, collection="ignored"):
         VirtualUploader.__init__(self, eventlogger)
@@ -63,32 +69,44 @@ class SruUpdateUploader(VirtualUploader):
 
     def send(self, anUpload):
         anId = anUpload.id
-        self._logLine('UPLOAD.SEND', 'START', id = anId)
+        self._logLine("UPLOAD.SEND", "START", id=anId)
 
         partsItems = list(anUpload.parts.items())
-        recordData = '<document xmlns="http://meresco.org/namespace/harvester/document">%s</document>' % ''.join(
-                ['<part name="%s">%s</part>' % (xmlEscape(partName), xmlEscape(partValue)) for partName, partValue in partsItems])
+        recordData = (
+            '<document xmlns="http://meresco.org/namespace/harvester/document">%s</document>'
+            % "".join(
+                [
+                    '<part name="%s">%s</part>'
+                    % (xmlEscape(partName), xmlEscape(partValue))
+                    for partName, partValue in partsItems
+                ]
+            )
+        )
 
         action = "replace"
-        recordIdentifier= xmlEscape(anId)
-        recordPacking = 'xml'
+        recordIdentifier = xmlEscape(anId)
+        recordPacking = "xml"
 
         partName, _ = partsItems[-1]
         recordSchema = xmlEscape(partName)
         self._sendData(anId, recordUpdate % locals())
-        self._logLine('UPLOAD.SEND', 'END', id = anId)
+        self._logLine("UPLOAD.SEND", "END", id=anId)
 
     def delete(self, anUpload):
         self._logDelete(anUpload.id)
         action = "delete"
         recordIdentifier = xmlEscape(anUpload.id)
-        recordPacking = 'xml'
-        recordSchema = 'ignored'
-        recordData = '<ignored/>'
+        recordPacking = "xml"
+        recordSchema = "ignored"
+        recordData = "<ignored/>"
         self._sendData(anUpload.id, recordUpdate % locals())
 
     def info(self):
-        return 'Uploader connected to: %s:%s%s'%(self._target.baseurl, self._target.port, self._target.path)
+        return "Uploader connected to: %s:%s%s" % (
+            self._target.baseurl,
+            self._target.port,
+            self._target.path,
+        )
 
     def _sendData(self, uploadId, data):
         tries = 0
@@ -96,35 +114,49 @@ class SruUpdateUploader(VirtualUploader):
             status, message = self._sendDataToRemote(data)
             if status != SERVICE_UNAVAILABLE:
                 break
-            self._logWarning("Status 503, SERVICE_UNAVAILABLE received while trying to upload")
+            self._logWarning(
+                "Status 503, SERVICE_UNAVAILABLE received while trying to upload"
+            )
             tries += 1
         if status != HTTP_OK:
-            raise UploaderException(uploadId=uploadId, message="HTTP %s: %s" % (getattr(status, 'value', status), message))
+            raise UploaderException(
+                uploadId=uploadId,
+                message="HTTP %s: %s" % (getattr(status, "value", status), message),
+            )
 
-        #version, operationStatus, diagnostics = self._parseMessage(parse(BytesIO(bytes(message, encoding="utf-8"))))
-        version, operationStatus, diagnostics = self._parseMessage(parse(BytesIO(message)))
+        # version, operationStatus, diagnostics = self._parseMessage(parse(BytesIO(bytes(message, encoding="utf-8"))))
+        version, operationStatus, diagnostics = self._parseMessage(
+            parse(BytesIO(message))
+        )
         message = message.decode()
 
-        if operationStatus == 'fail':
-            if diagnostics[0] == 'info:srw/diagnostic/12/1':
+        if operationStatus == "fail":
+            if diagnostics[0] == "info:srw/diagnostic/12/1":
                 raise InvalidComponentException(uploadId=uploadId, message=message)
-            elif diagnostics[0] == 'info:srw/diagnostic/12/12':
+            elif diagnostics[0] == "info:srw/diagnostic/12/12":
                 raise InvalidDataException(uploadId=uploadId, message=message)
 
     def _sendDataToRemote(self, data):
-        data = bytes(data, encoding='utf-8')
-        with urlopen(f'http://{self._target.baseurl}:{self._target.port}{self._target.path}', data=data) as u:
+        data = bytes(data, encoding="utf-8")
+        with urlopen(
+            f"http://{self._target.baseurl}:{self._target.port}{self._target.path}",
+            data=data,
+        ) as u:
             message = u.read()
             return u.status, message
 
     def _parseMessage(self, message):
         version = xpath(message, "/srw:updateResponse/srw:version/text()")[0]
-        operationStatus = xpath(message, "/srw:updateResponse/ucp:operationStatus/text()")[0]
+        operationStatus = xpath(
+            message, "/srw:updateResponse/ucp:operationStatus/text()"
+        )[0]
         diagresult = None
-        diagnostics = xpath(message, "/srw:updateResponse/srw:diagnostics/diag:diagnostic")
+        diagnostics = xpath(
+            message, "/srw:updateResponse/srw:diagnostics/diag:diagnostic"
+        )
         if len(diagnostics) > 0:
             diagnostic_uri = xpath(diagnostics[0], "diag:uri/text()")[0]
-            diagnostic_details = ''.join(xpath(diagnostics[0], "diag:details/text()"))
-            diagnostic_message = ''.join(xpath(diagnostics[0], "diag:message/text()"))
+            diagnostic_details = "".join(xpath(diagnostics[0], "diag:details/text()"))
+            diagnostic_message = "".join(xpath(diagnostics[0], "diag:message/text()"))
             diagresult = (diagnostic_uri, diagnostic_details, diagnostic_message)
         return version, operationStatus, diagresult

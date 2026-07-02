@@ -33,52 +33,60 @@ from distutils.core import setup
 from os import walk
 from os.path import join
 
-version = '$Version: 0$'[9:-1].strip()
+version = "$Version: 0$"[9:-1].strip()
 
 data_files = []
-for path, dirs, files in walk('usr-share'):
-    data_files.append((path.replace('usr-share', '/usr/share/metastreams', 1), [join(path, f) for f in files]))
+for path, dirs, files in walk("usr-share"):
+    data_files.append(
+        (
+            path.replace("usr-share", "/usr/share/metastreams", 1),
+            [join(path, f) for f in files],
+        )
+    )
 
 packages = []
-for path, dirs, files in walk('meresco'):
-    if '__init__.py' in files and path != 'meresco':
-        packagename = path.replace('/', '.')
+for path, dirs, files in walk("meresco"):
+    if "__init__.py" in files and path != "meresco":
+        packagename = path.replace("/", ".")
         packages.append(packagename)
 
-for path, dirs, files in walk('metastreams'):
-    if '__init__.py' in files and path != 'metastreams':
-        packagename = path.replace('/', '.')
+for path, dirs, files in walk("metastreams"):
+    if "__init__.py" in files and path != "metastreams":
+        packagename = path.replace("/", ".")
         packages.append(packagename)
 
 package_data = {}
 # use meresco/harvester because meresco is no part of this package.
-for maindir in ['meresco/harvester', 'metastreams']:
+for maindir in ["meresco/harvester", "metastreams"]:
     for path, dirs, files in walk(maindir):
-        suffix = '.sf'
+        suffix = ".sf"
         if any(f.endswith(suffix) for f in files):
-            segments = path.split('/')
-            filepath = join(*(segments[len(maindir.split('/')):] + ['*'+suffix]))
-            package_data.setdefault(maindir.replace('/', '.'), []).append(filepath)
+            segments = path.split("/")
+            filepath = join(*(segments[len(maindir.split("/")) :] + ["*" + suffix]))
+            package_data.setdefault(maindir.replace("/", "."), []).append(filepath)
 
 scripts = []
-for path, dirs, files in walk('bin'):
-    scripts.extend(join(path, f) for f in files if f not in ['start-mockoai', 'sitecustomize.py'])
+for path, dirs, files in walk("bin"):
+    scripts.extend(
+        join(path, f) for f in files if f not in ["start-mockoai", "sitecustomize.py"]
+    )
 
 setup(
-    name='metastreams-harvester',
+    name="metastreams-harvester",
     packages=[
-        'meresco',                              #DO_NOT_DISTRIBUTE
-        'metastreams',                          #DO_NOT_DISTRIBUTE
-    ] + packages,
+        "meresco",  # DO_NOT_DISTRIBUTE
+        "metastreams",  # DO_NOT_DISTRIBUTE
+    ]
+    + packages,
     package_data=package_data,
     data_files=data_files,
     scripts=scripts,
     version=version,
-    url='https://seecr.nl',
-    author='Seecr',
-    author_email='info@seecr.nl',
+    url="https://seecr.nl",
+    author="Seecr",
+    author_email="info@seecr.nl",
     description='"Metastreams Harvester" demonstrates the translation of traditional metadata into modern events streams.',
     long_description='"Metastreams Harvester" is a fork of Meresco Harvester that demonstrates the translation of traditional metadata into modern events streams.',
-    license='GNU Public License',
-    platforms='all',
+    license="GNU Public License",
+    platforms="all",
 )

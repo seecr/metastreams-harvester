@@ -35,52 +35,73 @@ from meresco.components.json import JsonDict
 from meresco.harvester.internalserverproxy import InternalServerProxy
 from io import StringIO
 
+
 class InternalServerProxyTest(SeecrTestCase):
 
     def setUp(self):
         SeecrTestCase.setUp(self)
         self.proxy = InternalServerProxy("http://localhost")
         self.requests = []
+
         def _urlopen(url, data=None):
             if data:
                 self.requests.append((url, data.decode()))
             else:
                 self.requests.append(url)
             return StringIO(JsonDict(self.response).dumps())
+
         self.proxy._urlopen = _urlopen
 
     def testGetRepository(self):
         self.response = {
-                'request': {'verb': 'GetRepository'},
-                'response': {'GetRepository': {
-                    'identifier': 'repo1',
-                    'use': True,
-                    'complete': False,
-                }}
-            }
-        repoDict = self.proxy.getRepository(identifier='repo1', domainId='domainId')
-        self.assertEqual('http://localhost/get?verb=GetRepository&identifier=repo1&domainId=domainId', self.requests[0])
-        repo = self.proxy.getRepositoryObject(identifier='repo1', domainId='domainId')
+            "request": {"verb": "GetRepository"},
+            "response": {
+                "GetRepository": {
+                    "identifier": "repo1",
+                    "use": True,
+                    "complete": False,
+                }
+            },
+        }
+        repoDict = self.proxy.getRepository(identifier="repo1", domainId="domainId")
+        self.assertEqual(
+            "http://localhost/get?verb=GetRepository&identifier=repo1&domainId=domainId",
+            self.requests[0],
+        )
+        repo = self.proxy.getRepositoryObject(identifier="repo1", domainId="domainId")
         self.assertEqual(self.requests[0], self.requests[-1])
-        self.assertEqual({'complete': False, 'identifier': 'repo1', 'use': True}, repoDict)
-        self.assertEqual('repo1', repo.id)
+        self.assertEqual(
+            {"complete": False, "identifier": "repo1", "use": True}, repoDict
+        )
+        self.assertEqual("repo1", repo.id)
         self.assertFalse(repo.complete)
         self.assertTrue(repo.use)
 
     def testGetStatus(self):
-        self.response = {'response': {'GetStatus': '?'}}
-        self.proxy.getStatus(domainId='domainId')
-        self.assertEqual('http://localhost/get?verb=GetStatus&domainId=domainId', self.requests[0])
+        self.response = {"response": {"GetStatus": "?"}}
+        self.proxy.getStatus(domainId="domainId")
+        self.assertEqual(
+            "http://localhost/get?verb=GetStatus&domainId=domainId", self.requests[0]
+        )
 
     def testErrorInResponse(self):
-        self.response = {'request': {'verb': 'getUnknown'}, 'error': {'code': 'badVerb', 'message': 'Bad verb'}}
+        self.response = {
+            "request": {"verb": "getUnknown"},
+            "error": {"code": "badVerb", "message": "Bad verb"},
+        }
         try:
-            self.proxy.getStatus(domainId='domainId')
+            self.proxy.getStatus(domainId="domainId")
             self.fail()
         except ValueError as e:
-            self.assertEqual('Bad verb', str(e))
+            self.assertEqual("Bad verb", str(e))
 
     def testSetActionDone(self):
         self.response = {}
-        self.proxy.repositoryActionDone(domainId='adomain', repositoryId='repo1')
-        self.assertEqual(('http://localhost/action/repositoryDone', 'domainId=adomain&identifier=repo1'), self.requests[0])
+        self.proxy.repositoryActionDone(domainId="adomain", repositoryId="repo1")
+        self.assertEqual(
+            (
+                "http://localhost/action/repositoryDone",
+                "domainId=adomain&identifier=repo1",
+            ),
+            self.requests[0],
+        )

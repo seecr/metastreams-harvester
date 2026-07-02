@@ -42,6 +42,7 @@
 
 from .virtualuploader import VirtualUploader, UploaderFactory
 
+
 class CompositeUploader(VirtualUploader):
 
     def __init__(self, aTarget, aLogger, aCollection):

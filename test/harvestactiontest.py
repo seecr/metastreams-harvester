@@ -37,6 +37,7 @@ from seecr.test import CallTrace
 from meresco.harvester.action import HarvestAction, State
 from meresco.harvester.eventlogger import NilEventLogger
 
+
 class HarvestActionTest(ActionTestCase):
     def setUp(self):
         ActionTestCase.setUp(self)
@@ -51,48 +52,57 @@ class HarvestActionTest(ActionTestCase):
         ActionTestCase.tearDown(self)
 
     def testHarvestAction(self):
-        self.harvester.returnValues['harvest'] = ('', False)
+        self.harvester.returnValues["harvest"] = ("", False)
         action = self.newHarvestAction()
         action.do()
 
-        self.assertEqual(['harvest'], [m.name for m in self.harvester.calledMethods])
+        self.assertEqual(["harvest"], [m.name for m in self.harvester.calledMethods])
 
     def testShopClosed(self):
-        self.repository.returnValues['shopClosed'] = True
+        self.repository.returnValues["shopClosed"] = True
         action = self.newHarvestAction()
         action.do()
 
         self.assertEqual([], [m.name for m in self.harvester.calledMethods])
 
     def testResetState_LastStateIsAlreadyGood(self):
-        self.writeLogLine(2010, 3, 1, token='resumptionToken')
-        self.writeLogLine(2010, 3, 2, token='')
-        self.writeLogLine(2010, 3, 3, exception='Exception')
+        self.writeLogLine(2010, 3, 1, token="resumptionToken")
+        self.writeLogLine(2010, 3, 2, token="")
+        self.writeLogLine(2010, 3, 3, exception="Exception")
         action = self.newHarvestAction()
 
         action.resetState()
 
-        self.assertEqual(('2010-03-01T12:15:00Z', None), (self.state.from_, self.state.token))
+        self.assertEqual(
+            ("2010-03-01T12:15:00Z", None), (self.state.from_, self.state.token)
+        )
 
     def testResetState_ToStateBeforeResumptionToken(self):
-        self.writeLogLine(2010, 3, 2, token='')
-        self.writeLogLine(2010, 3, 3, token='resumptionToken')
-        self.writeLogLine(2010, 3, 4, exception='Exception')
+        self.writeLogLine(2010, 3, 2, token="")
+        self.writeLogLine(2010, 3, 3, token="resumptionToken")
+        self.writeLogLine(2010, 3, 4, exception="Exception")
         action = self.newHarvestAction()
         action.resetState()
 
-        self.assertEqual(('2010-03-03T12:15:00Z', None), (self.state.from_, self.state.token))
+        self.assertEqual(
+            ("2010-03-03T12:15:00Z", None), (self.state.from_, self.state.token)
+        )
 
     def testResetState_ToStartAllOver(self):
-        self.writeLogLine(2010, 3, 3, token='resumptionToken')
-        self.writeLogLine(2010, 3, 4, exception='Exception')
+        self.writeLogLine(2010, 3, 3, token="resumptionToken")
+        self.writeLogLine(2010, 3, 4, exception="Exception")
         action = self.newHarvestAction()
 
         action.resetState()
 
-        self.assertEqual(('2010-03-03T12:15:00Z', None), (self.state.from_, self.state.token))
+        self.assertEqual(
+            ("2010-03-03T12:15:00Z", None), (self.state.from_, self.state.token)
+        )
 
     def newHarvestAction(self):
-        self.state = State(self.tmp_path / 'state', self.tmp_path / 'log', self.repository.id)
-        return HarvestAction(self.repository, state=self.state, generalHarvestLog=NilEventLogger())
-
+        self.state = State(
+            self.tmp_path / "state", self.tmp_path / "log", self.repository.id
+        )
+        return HarvestAction(
+            self.repository, state=self.state, generalHarvestLog=NilEventLogger()
+        )

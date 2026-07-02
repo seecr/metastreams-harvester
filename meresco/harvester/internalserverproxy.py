@@ -34,17 +34,22 @@ from meresco.harvester.repository import Repository
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+
 class InternalServerProxy(object):
     def __init__(self, internalurl, doSetActionDone=True):
         self._internalurl = internalurl
-        self._geturl = '%s/get?' % internalurl
+        self._geturl = "%s/get?" % internalurl
         self._doSetActionDone = doSetActionDone
 
     def getRepositoryGroup(self, identifier, domainId):
-        return self.urlJsonDict(verb='GetRepositoryGroup', identifier=identifier, domainId=domainId)['response']['GetRepositoryGroup']
+        return self.urlJsonDict(
+            verb="GetRepositoryGroup", identifier=identifier, domainId=domainId
+        )["response"]["GetRepositoryGroup"]
 
     def getRepository(self, identifier, domainId):
-        return self.urlJsonDict(verb='GetRepository', identifier=identifier, domainId=domainId)['response']['GetRepository']
+        return self.urlJsonDict(
+            verb="GetRepository", identifier=identifier, domainId=domainId
+        )["response"]["GetRepository"]
 
     def getRepositoryObject(self, identifier, domainId):
         result = Repository(repositoryId=identifier, domainId=domainId)
@@ -52,13 +57,23 @@ class InternalServerProxy(object):
         return result
 
     def getRepositories(self, domainId, repositoryGroupId=None):
-        return self.urlJsonDict(verb='GetRepositories', domainId=domainId, repositoryGroupId=repositoryGroupId)['response']['GetRepositories']
+        return self.urlJsonDict(
+            verb="GetRepositories",
+            domainId=domainId,
+            repositoryGroupId=repositoryGroupId,
+        )["response"]["GetRepositories"]
 
     def getRepositoryIds(self, domainId, repositoryGroupId=None):
-        return self.urlJsonDict(verb='GetRepositoryIds', domainId=domainId, repositoryGroupId=repositoryGroupId)['response']['GetRepositoryIds']
+        return self.urlJsonDict(
+            verb="GetRepositoryIds",
+            domainId=domainId,
+            repositoryGroupId=repositoryGroupId,
+        )["response"]["GetRepositoryIds"]
 
     def getTarget(self, domainId, identifier):
-        return self.urlJsonDict(verb='GetTarget', domainId=domainId, identifier=identifier)['response']['GetTarget']
+        return self.urlJsonDict(
+            verb="GetTarget", domainId=domainId, identifier=identifier
+        )["response"]["GetTarget"]
 
     def getTargetObject(self, domainId, identifier):
         result = Target(identifier)
@@ -66,7 +81,9 @@ class InternalServerProxy(object):
         return result
 
     def getMapping(self, domainId, identifier):
-        return self.urlJsonDict(verb='GetMapping', domainId=domainId, identifier=identifier)['response']['GetMapping']
+        return self.urlJsonDict(
+            verb="GetMapping", domainId=domainId, identifier=identifier
+        )["response"]["GetMapping"]
 
     def getMappingObject(self, domainId, identifier):
         result = Mapping(identifier)
@@ -74,26 +91,30 @@ class InternalServerProxy(object):
         return result
 
     def getDomain(self, identifier):
-        return self.urlJsonDict(verb='GetDomain', identifier=identifier)['response']['GetDomain']
+        return self.urlJsonDict(verb="GetDomain", identifier=identifier)["response"][
+            "GetDomain"
+        ]
 
     def getDomainIds(self):
-        return self.urlJsonDict(verb='GetDomainIds')['response']['GetDomainIds']
+        return self.urlJsonDict(verb="GetDomainIds")["response"]["GetDomainIds"]
 
     def getStatus(self, **kwargs):
-        return self.urlJsonDict(verb='GetStatus', **kwargs)['response']['GetStatus']
+        return self.urlJsonDict(verb="GetStatus", **kwargs)["response"]["GetStatus"]
 
     def repositoryActionDone(self, domainId, repositoryId):
         if self._doSetActionDone:
-            data = urlencode({'domainId': domainId, 'identifier': repositoryId})
-            self._urlopen("{}/action/repositoryDone".format(self._internalurl), data=data.encode()).read()
+            data = urlencode({"domainId": domainId, "identifier": repositoryId})
+            self._urlopen(
+                "{}/action/repositoryDone".format(self._internalurl), data=data.encode()
+            ).read()
 
     def urlJsonDict(self, **kwargs):
-        arguments = dict((k ,v) for k, v in list(kwargs.items()) if v)
+        arguments = dict((k, v) for k, v in list(kwargs.items()) if v)
         result = JsonDict.load(
-                self._urlopen("{}/get?{}".format(self._internalurl, urlencode(arguments)))
-            )
-        if 'error' in result:
-            raise ValueError(result['error']['message'])
+            self._urlopen("{}/get?{}".format(self._internalurl, urlencode(arguments)))
+        )
+        if "error" in result:
+            raise ValueError(result["error"]["message"])
         return result
 
     @staticmethod

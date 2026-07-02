@@ -34,11 +34,13 @@
 ## end license ##
 
 from os import getuid
+
 assert getuid() != 0, "Do not run tests as 'root'"
 
-from seecrdeps import includeParentAndDeps, cleanup     #DO_NOT_DISTRIBUTE
-includeParentAndDeps(__file__)                          #DO_NOT_DISTRIBUTE
-cleanup(__file__)                                       #DO_NOT_DISTRIBUTE
+from seecrdeps import includeParentAndDeps, cleanup  # DO_NOT_DISTRIBUTE
+
+includeParentAndDeps(__file__)  # DO_NOT_DISTRIBUTE
+cleanup(__file__)  # DO_NOT_DISTRIBUTE
 
 import unittest
 
@@ -81,5 +83,5 @@ from tools.domainapitest import DomainApiTest
 from tools.syncdomainstest import SyncDomainsTest
 from tools.gustos_harvester_sumtest import GustosHarvesterSumTest
 
-if __name__ == '__main__':
-        unittest.main()
+if __name__ == "__main__":
+    unittest.main()

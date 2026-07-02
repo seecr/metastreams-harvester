@@ -30,8 +30,8 @@
 from seecr.test import SeecrTestCase
 from meresco.harvester.environment import createEnvironment
 
+
 class EnvironmentTest(SeecrTestCase):
     def testDefault(self):
         env = createEnvironment(self.tempdir)
         d = env.createHarvesterData()
-

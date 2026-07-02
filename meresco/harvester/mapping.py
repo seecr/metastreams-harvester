@@ -46,7 +46,6 @@ from meresco.harvester.namespaces import namespaces, xpathFirst, xpath
 from meresco.components import lxmltostring
 from .oairequest import OaiResponse
 
-
 nillogger = NilEventLogger()
 execcode = DEFAULT_DC_CODE = DEFAULT_CODE = """
 #Map template
@@ -76,39 +75,53 @@ execcode = DEFAULT_DC_CODE = DEFAULT_CODE = """
 upload.parts['record'] = lxmltostring(input.record)
 """
 
+
 def read(filename):
     with open(filename) as f:
         return f.read()
 
+
 def noimport(*args, **kwargs):
-    raise DataMapException('Import not allowed')
+    raise DataMapException("Import not allowed")
+
 
 class DataMapException(Exception):
     pass
 
+
 class DataMapAssertionException(Exception):
     pass
+
 
 class DataMapSkip(Exception):
     pass
 
+
 class TestRepository(object):
-    id = 'repository.id'
-    repositoryGroupId = 'repository.institute'
-    baseurl = 'http://repository.example.org/oai'
-    set = 'some.set'
-    collection = 'testcollection'
-    metadataPrefix = 'md'
+    id = "repository.id"
+    repositoryGroupId = "repository.institute"
+    baseurl = "http://repository.example.org/oai"
+    set = "some.set"
+    collection = "testcollection"
+    metadataPrefix = "md"
+
 
 def isUrl(aString):
-    return aString.startswith('http:') or aString.startswith('https:') or aString.startswith('ftp:')
+    return (
+        aString.startswith("http:")
+        or aString.startswith("https:")
+        or aString.startswith("ftp:")
+    )
+
 
 def doAssert(aBoolean, message="Assertion failed"):
     if not aBoolean:
         raise DataMapAssertionException(message)
 
+
 def doNotAssert(aBoolean, message="This should not happen"):
     pass
+
 
 class UploadDict(dict):
     def __setitem__(self, key, value):
@@ -117,16 +130,18 @@ class UploadDict(dict):
 
 class Upload(object):
     def __init__(self, repository, oaiResponse=None):
-        self.id = ''
+        self.id = ""
         self.oaiResponse = oaiResponse
         self.recordIdentifier = None
         self.record = None
         if oaiResponse is not None:
             self.record = oaiResponse.record
-            self.isDeleted = xpathFirst(self.record, 'oai:header/@status') == 'deleted'
-            self.recordIdentifier = xpathFirst(self.record, 'oai:header/oai:identifier/text()')
+            self.isDeleted = xpathFirst(self.record, "oai:header/@status") == "deleted"
+            self.recordIdentifier = xpathFirst(
+                self.record, "oai:header/oai:identifier/text()"
+            )
         if repository is not None and self.recordIdentifier is not None:
-            self.id = repository.id + ':' + self.recordIdentifier
+            self.id = repository.id + ":" + self.recordIdentifier
         self.fulltexturl = None
         self.parts = UploadDict()
         self.repository = repository
@@ -139,7 +154,7 @@ class Upload(object):
 
 class Mapping(SaharaObject, Observable):
     def __init__(self, mappingId):
-        SaharaObject.__init__(self,['name', 'description', 'code'])
+        SaharaObject.__init__(self, ["name", "description", "code"])
         Observable.__init__(self)
         self.id = mappingId
 
@@ -155,32 +170,35 @@ class Mapping(SaharaObject, Observable):
             return upload
 
         builtinscopy = __builtins__.copy()
-        builtinscopy['__import__'] = noimport
+        builtinscopy["__import__"] = noimport
 
         assertionMethod = doAsserts and doAssert or doNotAssert
 
         try:
-            exec(self.code, {
-                'input': upload, # backwards compatible
-                'upload': upload,
-                'isUrl': isUrl,
-                'urljoin': urljoin,
-                'urlencode': urlencode,
-                'doAssert': assertionMethod,
-                'logger': self.do,
-                'skipRecord': self.skipSimple,
-                'xmlEscape': xmlEscape,
-                'xpath': xpath,
-                'xpathFirst': xpathFirst,
-                'lxmltostring': lxmltostring,
-                '__builtins__': builtinscopy
-            })
+            exec(
+                self.code,
+                {
+                    "input": upload,  # backwards compatible
+                    "upload": upload,
+                    "isUrl": isUrl,
+                    "urljoin": urljoin,
+                    "urlencode": urlencode,
+                    "doAssert": assertionMethod,
+                    "logger": self.do,
+                    "skipRecord": self.skipSimple,
+                    "xmlEscape": xmlEscape,
+                    "xpath": xpath,
+                    "xpathFirst": xpathFirst,
+                    "lxmltostring": lxmltostring,
+                    "__builtins__": builtinscopy,
+                },
+            )
             upload.ensureStrings()
         except DataMapAssertionException as ex:
-            self.do.logError(comments='Assertion: ' + str(ex), id=upload.id)
+            self.do.logError(comments="Assertion: " + str(ex), id=upload.id)
             raise ex
         except DataMapSkip as e:
-            self.do.logLine('SKIP', id=upload.id, comments=str(e))
+            self.do.logLine("SKIP", id=upload.id, comments=str(e))
             upload.skip = True
         return upload
 
@@ -198,5 +216,8 @@ class Mapping(SaharaObject, Observable):
             return False
 
     def validate(self):
-        response = XML("""<OAI-PMH xmlns="%(oai)s"><responseDate>2000-01-02T03:04:05Z</responseDate><ListRecords><record><header><identifier>oai:id:12345</identifier><datestamp>1999-09-09T20:21:22Z</datestamp></header><metadata><dc><identifier>test:identifier</identifier></dc></metadata><about/></record></ListRecords></OAI-PMH>""" % namespaces)
+        response = XML(
+            """<OAI-PMH xmlns="%(oai)s"><responseDate>2000-01-02T03:04:05Z</responseDate><ListRecords><record><header><identifier>oai:id:12345</identifier><datestamp>1999-09-09T20:21:22Z</datestamp></header><metadata><dc><identifier>test:identifier</identifier></dc></metadata><about/></record></ListRecords></OAI-PMH>"""
+            % namespaces
+        )
         self.createUpload(TestRepository(), OaiResponse(response))

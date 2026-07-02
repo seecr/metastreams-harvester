@@ -32,16 +32,19 @@
 
 from meresco.components.json import JsonDict
 
+
 def loadDefinitions(path):
     definitions = JsonDict.load(path) if path else JsonDict()
-    definitions['repository_fields'] = list(map(_fieldcheck, definitions.get('repository_fields', [])))
+    definitions["repository_fields"] = list(
+        map(_fieldcheck, definitions.get("repository_fields", []))
+    )
     return definitions
 
-def _fieldcheck(definition):
-    if not 'name' in definition and not definition['name'].strip():
-        raise ValueError('Expected "name"')
-    definition.setdefault('label', definition['name'].title())
-    definition.setdefault('export', False)
-    definition.setdefault('type', 'text')
-    return definition
 
+def _fieldcheck(definition):
+    if not "name" in definition and not definition["name"].strip():
+        raise ValueError('Expected "name"')
+    definition.setdefault("label", definition["name"].title())
+    definition.setdefault("export", False)
+    definition.setdefault("type", "text")
+    return definition

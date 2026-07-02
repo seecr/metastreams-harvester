@@ -40,62 +40,127 @@ from weightless.core import asString, DeclineMessage
 
 def setupDataRetrieve(exceptions={}, **returnValues):
     dataRetrieve = HarvesterDataRetrieve()
-    mockHarvesterData = CallTrace('mockHarvesterData', returnValues=returnValues)
+    mockHarvesterData = CallTrace("mockHarvesterData", returnValues=returnValues)
     mockHarvesterData.exceptions = exceptions
     dataRetrieve.addObserver(mockHarvesterData)
     return dataRetrieve, mockHarvesterData
 
+
 def doRequest(dataRetrieve, path=None, **arguments):
     result = asString(dataRetrieve.handleRequest(path=path, arguments=arguments))
-    header, body = result.split(CRLF*2,1)
+    header, body = result.split(CRLF * 2, 1)
     return header, body
 
 
 class HarvesterDataRetrieveTest(SeecrTestCase):
 
     def testGetSomethingIsAllowed(self):
-        dataRetrieve, mockHarvesterData = setupDataRetrieve(getSomething='get something result', listSomething=['a', 'b'])
-        header, body = doRequest(dataRetrieve, verb=['GetSomething'], argument=['value'])
-        self.assertEqual(okJson, header+CRLF*2)
-        self.assertEqual({'request': {
-            'verb': 'GetSomething', 'argument': 'value',
-            }, 'response': {'GetSomething': 'get something result'}}, JsonDict.loads(body))
-        self.assertEqual(['getSomething'], mockHarvesterData.calledMethodNames())
-        self.assertEqual({'argument': 'value'}, mockHarvesterData.calledMethods[0].kwargs)
+        dataRetrieve, mockHarvesterData = setupDataRetrieve(
+            getSomething="get something result", listSomething=["a", "b"]
+        )
+        header, body = doRequest(
+            dataRetrieve, verb=["GetSomething"], argument=["value"]
+        )
+        self.assertEqual(okJson, header + CRLF * 2)
+        self.assertEqual(
+            {
+                "request": {
+                    "verb": "GetSomething",
+                    "argument": "value",
+                },
+                "response": {"GetSomething": "get something result"},
+            },
+            JsonDict.loads(body),
+        )
+        self.assertEqual(["getSomething"], mockHarvesterData.calledMethodNames())
+        self.assertEqual(
+            {"argument": "value"}, mockHarvesterData.calledMethods[0].kwargs
+        )
 
     def testGetUnexisting(self):
-        dataRetrieve, mockHarvesterData = setupDataRetrieve(exceptions={'getUnexisting': DeclineMessage()})
-        header, body = doRequest(dataRetrieve, verb=['GetUnexisting'], argument=['value'])
-        self.assertEqual(okJson, header+CRLF*2)
-        self.assertEqual({'request': {'verb': 'GetUnexisting', 'argument': 'value'}, 'error': {'message': 'Value of the verb argument is not a legal verb, the verb argument is missing, or the verb argument is repeated.', 'code': 'badVerb'}}, JsonDict.loads(body))
-        self.assertEqual(['getUnexisting'], mockHarvesterData.calledMethodNames())
-        self.assertEqual({'argument': 'value'}, mockHarvesterData.calledMethods[0].kwargs)
+        dataRetrieve, mockHarvesterData = setupDataRetrieve(
+            exceptions={"getUnexisting": DeclineMessage()}
+        )
+        header, body = doRequest(
+            dataRetrieve, verb=["GetUnexisting"], argument=["value"]
+        )
+        self.assertEqual(okJson, header + CRLF * 2)
+        self.assertEqual(
+            {
+                "request": {"verb": "GetUnexisting", "argument": "value"},
+                "error": {
+                    "message": "Value of the verb argument is not a legal verb, the verb argument is missing, or the verb argument is repeated.",
+                    "code": "badVerb",
+                },
+            },
+            JsonDict.loads(body),
+        )
+        self.assertEqual(["getUnexisting"], mockHarvesterData.calledMethodNames())
+        self.assertEqual(
+            {"argument": "value"}, mockHarvesterData.calledMethods[0].kwargs
+        )
 
     def testNoVerb(self):
         dataRetrieve, mockHarvesterData = setupDataRetrieve()
-        header, body = doRequest(dataRetrieve, argument=['value'])
-        self.assertEqual(okJson, header+CRLF*2)
-        self.assertEqual({'request': {'argument': 'value'}, 'error': {'message': 'Value of the verb argument is not a legal verb, the verb argument is missing, or the verb argument is repeated.', 'code': 'badVerb'}}, JsonDict.loads(body))
+        header, body = doRequest(dataRetrieve, argument=["value"])
+        self.assertEqual(okJson, header + CRLF * 2)
+        self.assertEqual(
+            {
+                "request": {"argument": "value"},
+                "error": {
+                    "message": "Value of the verb argument is not a legal verb, the verb argument is missing, or the verb argument is repeated.",
+                    "code": "badVerb",
+                },
+            },
+            JsonDict.loads(body),
+        )
         self.assertEqual([], mockHarvesterData.calledMethodNames())
 
     def testErrorInCall(self):
-        dataRetrieve, mockHarvesterData = setupDataRetrieve(exceptions=dict(getError=Exception('Bad Bad Bad')))
-        header, body = doRequest(dataRetrieve, verb=['GetError'])
-        self.assertEqual(okJson, header+CRLF*2)
-        self.assertEqual({'request': {'verb': 'GetError'}, 'error': {'message': "Exception('Bad Bad Bad')", 'code': 'unknown'}}, JsonDict.loads(body))
-        self.assertEqual(['getError'], mockHarvesterData.calledMethodNames())
+        dataRetrieve, mockHarvesterData = setupDataRetrieve(
+            exceptions=dict(getError=Exception("Bad Bad Bad"))
+        )
+        header, body = doRequest(dataRetrieve, verb=["GetError"])
+        self.assertEqual(okJson, header + CRLF * 2)
+        self.assertEqual(
+            {
+                "request": {"verb": "GetError"},
+                "error": {"message": "Exception('Bad Bad Bad')", "code": "unknown"},
+            },
+            JsonDict.loads(body),
+        )
+        self.assertEqual(["getError"], mockHarvesterData.calledMethodNames())
 
     def testKnownCodeException(self):
-        dataRetrieve, mockHarvesterData = setupDataRetrieve(exceptions=dict(getError=Exception('idDoesNotExist')))
-        header, body = doRequest(dataRetrieve, verb=['GetError'])
-        self.assertEqual(okJson, header+CRLF*2)
-        self.assertEqual({'request': {'verb': 'GetError'}, 'error': {'message': 'The value of an argument (id or key) is unknown or illegal.', 'code': 'idDoesNotExist'}}, JsonDict.loads(body))
-        self.assertEqual(['getError'], mockHarvesterData.calledMethodNames())
+        dataRetrieve, mockHarvesterData = setupDataRetrieve(
+            exceptions=dict(getError=Exception("idDoesNotExist"))
+        )
+        header, body = doRequest(dataRetrieve, verb=["GetError"])
+        self.assertEqual(okJson, header + CRLF * 2)
+        self.assertEqual(
+            {
+                "request": {"verb": "GetError"},
+                "error": {
+                    "message": "The value of an argument (id or key) is unknown or illegal.",
+                    "code": "idDoesNotExist",
+                },
+            },
+            JsonDict.loads(body),
+        )
+        self.assertEqual(["getError"], mockHarvesterData.calledMethodNames())
 
     def testSomethingElseThanGetIsNotAllowed(self):
         dataRetrieve, mockHarvesterData = setupDataRetrieve()
-        header, body = doRequest(dataRetrieve, argument=['value'], verb=['AddObserver'])
-        self.assertEqual(okJson, header+CRLF*2)
-        self.assertEqual({'request': {'verb': 'AddObserver', 'argument': 'value'}, 'error': {'message': 'Value of the verb argument is not a legal verb, the verb argument is missing, or the verb argument is repeated.', 'code': 'badVerb'}}, JsonDict.loads(body))
+        header, body = doRequest(dataRetrieve, argument=["value"], verb=["AddObserver"])
+        self.assertEqual(okJson, header + CRLF * 2)
+        self.assertEqual(
+            {
+                "request": {"verb": "AddObserver", "argument": "value"},
+                "error": {
+                    "message": "Value of the verb argument is not a legal verb, the verb argument is missing, or the verb argument is repeated.",
+                    "code": "badVerb",
+                },
+            },
+            JsonDict.loads(body),
+        )
         self.assertEqual([], mockHarvesterData.calledMethodNames())
-

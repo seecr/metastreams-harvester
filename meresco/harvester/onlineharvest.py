@@ -48,11 +48,11 @@ class OnlineHarvest(object):
         if mappingObject:
             mapping = mappingObject
         else:
-            mapping = Mapping(mappingData.get('identifier'))
+            mapping = Mapping(mappingData.get("identifier"))
             mapping.fill(None, mappingData)
         mapping.addObserver(StreamEventLogger(self._output))
-        self._output.write(mapping.mappingInfo() or '')
-        self._output.write('\n')
+        self._output.write(mapping.mappingInfo() or "")
+        self._output.write("\n")
         response = OaiRequest(urlString, headers=headers).request()
         for record in response.records:
             response.selectRecord(record)
@@ -60,24 +60,22 @@ class OnlineHarvest(object):
                 upload = mapping.createUpload(TestRepository, response, doAsserts=True)
                 self.writeUpload(upload)
             except DataMapAssertionException as ex:
-                self.writeLine('AssertionError: '+str(ex))
+                self.writeLine("AssertionError: " + str(ex))
 
     def _writeId(self, anUpload):
-        self.writeLine('')
-        self.writeLine('upload.id='+anUpload.id)
+        self.writeLine("")
+        self.writeLine("upload.id=" + anUpload.id)
 
     def writeUpload(self, anUpload):
         self._writeId(anUpload)
         if anUpload.isDeleted:
-            self.writeLine('DELETED')
+            self.writeLine("DELETED")
             return
         for partname, part in list(anUpload.parts.items()):
-            self.writeLine('-v- part %s -v-' % partname)
+            self.writeLine("-v- part %s -v-" % partname)
             self.writeLine(part)
-            self.writeLine('-^- part -^-')
-
+            self.writeLine("-^- part -^-")
 
     def writeLine(self, line):
-        self._output.write(line + '\n')
+        self._output.write(line + "\n")
         self._output.flush()
-

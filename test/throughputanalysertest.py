@@ -37,57 +37,82 @@
 
 import unittest
 import datetime, tempfile, os, shutil
-from meresco.harvester.throughputanalyser import parseToTime, ThroughputAnalyser, ThroughputReport
+from meresco.harvester.throughputanalyser import (
+    parseToTime,
+    ThroughputAnalyser,
+    ThroughputReport,
+)
+
 
 class ThroughputAnalyserTest(unittest.TestCase):
-    
+
     def setUp(self):
         self.mockAnalyseRepository_arguments = []
-        self.testdir = os.path.join(tempfile.gettempdir(), 'throughputanalysertest')
+        self.testdir = os.path.join(tempfile.gettempdir(), "throughputanalysertest")
         not os.path.isdir(self.testdir) and os.makedirs(self.testdir)
-    
+
     def tearDown(self):
         shutil.rmtree(self.testdir)
-    
+
     def testParseToTime(self):
         timeString = "1999-12-03 12:34:35.123"
         date = parseToTime(timeString)
-        self.assertEqual((1999,12,3,12,34,35,123000), (date.year,date.month,date.day, date.hour, date.minute, date.second, date.microsecond))
-        
+        self.assertEqual(
+            (1999, 12, 3, 12, 34, 35, 123000),
+            (
+                date.year,
+                date.month,
+                date.day,
+                date.hour,
+                date.minute,
+                date.second,
+                date.microsecond,
+            ),
+        )
+
         date = parseToTime("2006-08-04 10:40:50.644")
-        self.assertEqual((2006,8,4,10,40,50,644000), (date.year,date.month,date.day, date.hour, date.minute, date.second, date.microsecond))
-        
+        self.assertEqual(
+            (2006, 8, 4, 10, 40, 50, 644000),
+            (
+                date.year,
+                date.month,
+                date.day,
+                date.hour,
+                date.minute,
+                date.second,
+                date.microsecond,
+            ),
+        )
+
     def testParseToTimeDiff(self):
         date1 = parseToTime("1999-12-03 12:34:35.123")
         date2 = parseToTime("1999-12-03 12:34:36.423")
         delta = date2 - date1
-        self.assertEqual(1.3, delta.seconds + delta.microseconds/1000000.0)
-        
-        
+        self.assertEqual(1.3, delta.seconds + delta.microseconds / 1000000.0)
+
     def testAnalyse(self):
-        t = ThroughputAnalyser(eventpath = self.testdir)
+        t = ThroughputAnalyser(eventpath=self.testdir)
         t._analyseRepository = self.mockAnalyseRepository
-        
-        report = t.analyse(['repo1','repo2'], '2006-08-31')
-        
+
+        report = t.analyse(["repo1", "repo2"], "2006-08-31")
+
         self.assertEqual(1000, report.records)
         self.assertEqual(2000.0, report.seconds)
-        self.assertEqual(['repo1', 'repo2'], self.mockAnalyseRepository_arguments)
-        
+        self.assertEqual(["repo1", "repo2"], self.mockAnalyseRepository_arguments)
+
     def testAnalyseNothing(self):
-        t = ThroughputAnalyser(eventpath = self.testdir)
+        t = ThroughputAnalyser(eventpath=self.testdir)
         t._analyseRepository = self.mockAnalyseRepository
-        
-        report = t.analyse([], '2006-08-31')
-        
+
+        report = t.analyse([], "2006-08-31")
+
         self.assertEqual(0, report.records)
         self.assertEqual(0.0, report.seconds)
-        self.assertEqual('-' , report.recordsPerSecond())
-        self.assertEqual('-' , report.recordsPerDay())
+        self.assertEqual("-", report.recordsPerSecond())
+        self.assertEqual("-", report.recordsPerDay())
 
-        
     def testAnalyseRepository(self):
-        r = open(os.path.join(self.testdir, 'repo1.events'), 'w')
+        r = open(os.path.join(self.testdir, "repo1.events"), "w")
         try:
             r.write("""
 [2006-08-30 00:00:15.500]	ENDHARVEST	[repo1]	
@@ -106,31 +131,31 @@ class ThroughputAnalyserTest(unittest.TestCase):
 """)
         finally:
             r.close()
-        t = ThroughputAnalyser(eventpath = self.testdir)
-        records, seconds = t._analyseRepository('repo1', '2006-08-31')
+        t = ThroughputAnalyser(eventpath=self.testdir)
+        records, seconds = t._analyseRepository("repo1", "2006-08-31")
         self.assertEqual(600, records)
         self.assertEqual(76.5, seconds)
-        
+
     def testAnalyseNonExistingRepository(self):
-        t = ThroughputAnalyser(eventpath = self.testdir)
-        records, seconds = t._analyseRepository('repository', '2006-08-31')
+        t = ThroughputAnalyser(eventpath=self.testdir)
+        records, seconds = t._analyseRepository("repository", "2006-08-31")
         self.assertEqual(0, records)
         self.assertEqual(0.0, seconds)
-            
+
     def testReportOnEmptyEventsFile(self):
-        t = ThroughputAnalyser(eventpath = self.testdir)
-        records, seconds = t._analyseRepository('repo1', '2006-08-31')
+        t = ThroughputAnalyser(eventpath=self.testdir)
+        records, seconds = t._analyseRepository("repo1", "2006-08-31")
         self.assertEqual(0, records)
         self.assertEqual(0, seconds)
 
     def testReport(self):
         report = ThroughputReport()
-        report.add(100000,10000.0)
-        self.assertEqual('10.00', report.recordsPerSecond())
-        self.assertEqual('864000', report.recordsPerDay())
+        report.add(100000, 10000.0)
+        self.assertEqual("10.00", report.recordsPerSecond())
+        self.assertEqual("864000", report.recordsPerDay())
         self.assertEqual("02:46:40", report.hmsString())
-        
-    #Mock    self shunt
+
+    # Mock    self shunt
     def mockAnalyseRepository(self, repositoryName, dateSince):
         self.mockAnalyseRepository_arguments.append(repositoryName)
         return 500, 1000.0

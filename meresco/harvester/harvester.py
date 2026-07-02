@@ -41,18 +41,20 @@ from meresco.core import Observable
 from .virtualuploader import InvalidDataException, TooMuchInvalidDataException
 from meresco.harvester.namespaces import xpathFirst
 
+NOTHING_TO_DO = "Nothing to do!"
+HARVESTED = "Harvested."
 
-NOTHING_TO_DO = 'Nothing to do!'
-HARVESTED = 'Harvested.'
 
 class Harvester(Observable):
     def __init__(self, repository):
         Observable.__init__(self)
         self._repository = repository
-        self._MAXTIME= 30*60 # 30 minutes
+        self._MAXTIME = 30 * 60  # 30 minutes
 
     def getRecord(self, id):
-        return self.call.getRecord(metadataPrefix=self._repository.metadataPrefix, identifier=id)
+        return self.call.getRecord(
+            metadataPrefix=self._repository.metadataPrefix, identifier=id
+        )
 
     def uploaderInfo(self):
         return self.call.info()
@@ -60,13 +62,13 @@ class Harvester(Observable):
     def listRecords(self, from_, token, set):
         kwargs = {}
         if token:
-            kwargs['resumptionToken'] = token
+            kwargs["resumptionToken"] = token
         else:
-            kwargs['metadataPrefix'] = self._repository.metadataPrefix
+            kwargs["metadataPrefix"] = self._repository.metadataPrefix
             if from_:
-                kwargs['from_'] = from_
+                kwargs["from_"] = from_
             if set:
-                kwargs['set'] = set
+                kwargs["set"] = set
         return self.call.listRecords(**kwargs)
 
     def fetchRecords(self, from_, token):
@@ -79,7 +81,7 @@ class Harvester(Observable):
     def upload(self, oaiResponse):
         upload = self.call.createUpload(self._repository, oaiResponse)
         self.do.notifyHarvestedRecord(upload.id)
-        if xpathFirst(oaiResponse.record, 'oai:header/@status') == "deleted":
+        if xpathFirst(oaiResponse.record, "oai:header/@status") == "deleted":
             self.do.delete(upload)
             self.do.deleteIdentifier(upload.id)
         elif not upload.skip:
@@ -99,7 +101,7 @@ class Harvester(Observable):
             state = self.call.state()
             from_ = state.from_
             if from_ and not self._repository.continuous:
-                from_ = from_.split('T')[0]
+                from_ = from_.split("T")[0]
             response = self.fetchRecords(from_, state.token)
             self.do.endRepository(response.resumptionToken, response.responseDate)
             return response.resumptionToken
@@ -110,7 +112,7 @@ class Harvester(Observable):
 
     def _harvest(self):
         try:
-            self.do.logLine('STARTHARVEST', '',id=self._repository.id)
+            self.do.logLine("STARTHARVEST", "", id=self._repository.id)
             self.do.logInfo(self.call.uploaderInfo(), id=self._repository.id)
             self.do.logInfo(self.call.mappingInfo(), id=self._repository.id)
             self.do.start()
@@ -119,13 +121,15 @@ class Harvester(Observable):
             finally:
                 self.do.stop()
         finally:
-            self.do.logLine('ENDHARVEST','',id=self._repository.id)
+            self.do.logLine("ENDHARVEST", "", id=self._repository.id)
 
     def harvest(self):
         try:
             if self.call.hasWork(continuousInterval=self._repository.continuous):
                 resumptionToken = self._harvest()
-                hasResumptionToken = bool(resumptionToken and str(resumptionToken) != 'None')
+                hasResumptionToken = bool(
+                    resumptionToken and str(resumptionToken) != "None"
+                )
                 return HARVESTED, hasResumptionToken
             else:
                 return NOTHING_TO_DO, False

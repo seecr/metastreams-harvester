@@ -28,6 +28,7 @@ from meresco.components.json import JsonDict
 
 from pathlib import Path
 
+
 class DataStore:
     def __init__(self, dataPath):
         self._dataPath = Path(dataPath)
@@ -64,16 +65,16 @@ class DataStore:
         return (self._dataPath / domainDir / filename).is_file()
 
     def _filename(self, identifier, datatype):
-        if datatype in ['mapping', "target"]:
+        if datatype in ["mapping", "target"]:
             domainId = ""
-            if '.' in identifier:
+            if "." in identifier:
                 domainId, identifier = identifier.split(".", 1)
-            return domainId, f'{identifier}.{datatype}'
+            return domainId, f"{identifier}.{datatype}"
 
         domainId = identifier
-        if '.' in identifier:
-            domainId, _ = identifier.split('.', 1)
+        if "." in identifier:
+            domainId, _ = identifier.split(".", 1)
 
         domainDir = self._dataPath / domainId
         domainDir.mkdir(parents=True, exist_ok=True)
-        return domainId, f'{identifier}.{datatype}'
+        return domainId, f"{identifier}.{datatype}"

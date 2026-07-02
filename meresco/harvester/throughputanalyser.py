@@ -37,20 +37,26 @@
 import re, sys, os
 from time import strptime
 from datetime import datetime
-NUMBERS_RE = re.compile(r'.*Harvested/Uploaded/Deleted/Total:\s*(\d+)/(\d+)/(\d+)/(\d+).*')
+
+NUMBERS_RE = re.compile(
+    r".*Harvested/Uploaded/Deleted/Total:\s*(\d+)/(\d+)/(\d+)/(\d+).*"
+)
 
 from xml.sax.saxutils import escape as escapeXml
 from os.path import isfile
 
+
 def parseToTime(dateString):
-    dateList = list((strptime(dateString.split(".")[0],"%Y-%m-%d %H:%M:%S"))[:6])
+    dateList = list((strptime(dateString.split(".")[0], "%Y-%m-%d %H:%M:%S"))[:6])
     dateList.append(int(dateString.split(".")[1][:3]) * 1000)
     date = datetime(*tuple(dateList))
     return date
 
+
 def diffTime(newest, oldest):
     delta = newest - oldest
-    return delta.seconds + delta.microseconds/1000000.0
+    return delta.seconds + delta.microseconds / 1000000.0
+
 
 class ThroughputReport(object):
     def __init__(self):
@@ -63,12 +69,12 @@ class ThroughputReport(object):
 
     def recordsPerSecond(self):
         if self.seconds == 0.0:
-            return '-'
-        return  "%2.2f" % (self.records / self.seconds)
+            return "-"
+        return "%2.2f" % (self.records / self.seconds)
 
     def recordsPerDay(self):
         if self.seconds == 0.0:
-            return '-'
+            return "-"
         return "%2.0f" % (self.records / self.seconds * 24 * 3600)
 
     def hmsString(self):
@@ -89,14 +95,14 @@ class ThroughputAnalyser(object):
         return report
 
     def _analyseRepository(self, repositoryName, dateSince):
-        reportfile = os.path.join(self.eventpath, repositoryName + '.events')
+        reportfile = os.path.join(self.eventpath, repositoryName + ".events")
 
         records, seconds = 0, 0.0
         if not isfile(reportfile):
             return records, seconds
         events = open(reportfile)
         try:
-            split = lambda l:list(map(str.strip, l.split('\t')))
+            split = lambda l: list(map(str.strip, l.split("\t")))
             begintime = None
             datefilter = lambda date_x_y_z: date_x_y_z[0][1:-1] >= dateSince
             allevents = map(split, filter(str.strip, events))
@@ -104,14 +110,14 @@ class ThroughputAnalyser(object):
                 if event == "STARTHARVEST":
                     begintime = parseToTime(date[1:-1])
                     harvested = uploaded = deleted = total = -1
-                elif event == 'ENDHARVEST':
+                elif event == "ENDHARVEST":
                     if begintime and harvested > -1:
                         endtime = parseToTime(date[1:-1])
                         if endtime > begintime:
-                            records += (int(uploaded) + int(deleted))
+                            records += int(uploaded) + int(deleted)
                             seconds += diffTime(endtime, begintime)
                             begintime = None
-                elif event == 'SUCCES':
+                elif event == "SUCCES":
                     match = NUMBERS_RE.match(comments)
                     if match:
                         harvested, uploaded, deleted, total = map(int, match.groups())

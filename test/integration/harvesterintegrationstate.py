@@ -43,28 +43,37 @@ from seecr.test.udplistenandlog import UdpListenAndLog
 
 mydir = dirname(abspath(__file__))
 projectDir = dirname(dirname(mydir))
-examplesPath = join(dirname(dirname(mydir)), 'examples')
+examplesPath = join(dirname(dirname(mydir)), "examples")
+
 
 class HarvesterIntegrationState(IntegrationState):
     def __init__(self, stateName, tests=None, fastMode=False):
-        IntegrationState.__init__(self, "harvester-"+stateName, tests=tests, fastMode=fastMode)
+        IntegrationState.__init__(
+            self, "harvester-" + stateName, tests=tests, fastMode=fastMode
+        )
         self.helperServerPortNumber = PortNumberGenerator.next()
         self.harvesterInternalServerPortNumber = PortNumberGenerator.next()
         self.gustosPort = PortNumberGenerator.next()
 
-        self.helperDir = join(self.integrationTempdir, 'helper')
-        self.dumpDir = join(self.helperDir, 'dump')
+        self.helperDir = join(self.integrationTempdir, "helper")
+        self.dumpDir = join(self.helperDir, "dump")
         self.harvesterLogDir = join(self.integrationTempdir, "log")
         self.harvesterStateDir = join(self.integrationTempdir, "state")
 
-        copytree(join("integration-data", "data"), join(self.integrationTempdir, 'data'))
+        copytree(
+            join("integration-data", "data"), join(self.integrationTempdir, "data")
+        )
         for dName, _, f in walk(join(self.integrationTempdir, "data")):
             for each in f:
                 filepath = join(dName, each)
-                fileSubstVars(filepath, helperServerPortNumber=self.helperServerPortNumber, integrationTempdir=self.integrationTempdir)
+                fileSubstVars(
+                    filepath,
+                    helperServerPortNumber=self.helperServerPortNumber,
+                    integrationTempdir=self.integrationTempdir,
+                )
 
     def binDir(self):
-        return join(projectDir, 'bin')
+        return join(projectDir, "bin")
 
     def setUp(self):
         self.startGustosUdpListener()
@@ -72,32 +81,53 @@ class HarvesterIntegrationState(IntegrationState):
         self.startHarvesterInternalServer()
 
     def controlHelper(self, action, **kwargs):
-        args = {'action':action}
+        args = {"action": action}
         args.update(kwargs)
-        urlopen("http://localhost:%s/control?%s" % (self.helperServerPortNumber, urlencode(args,doseq=True)))
+        urlopen(
+            "http://localhost:%s/control?%s"
+            % (self.helperServerPortNumber, urlencode(args, doseq=True))
+        )
 
-    def startHarvester(self, repository=None, concurrency=None, runOnce=True, sleepTime=0, verbose=False, timeoutInSeconds=6, **kwargs):
-        arguments = dict(domain='adomain', logDir=self.harvesterLogDir, stateDir=self.harvesterStateDir, url="http://localhost:{}".format(self.harvesterInternalServerPortNumber), sleepTime=sleepTime, gustosId="harvester", gustosHost="localhost", gustosPort=self.gustosPort)
+    def startHarvester(
+        self,
+        repository=None,
+        concurrency=None,
+        runOnce=True,
+        sleepTime=0,
+        verbose=False,
+        timeoutInSeconds=6,
+        **kwargs
+    ):
+        arguments = dict(
+            domain="adomain",
+            logDir=self.harvesterLogDir,
+            stateDir=self.harvesterStateDir,
+            url="http://localhost:{}".format(self.harvesterInternalServerPortNumber),
+            sleepTime=sleepTime,
+            gustosId="harvester",
+            gustosHost="localhost",
+            gustosPort=self.gustosPort,
+        )
         arguments.update(kwargs)
         if repository is not None:
-            arguments['repository'] = repository
+            arguments["repository"] = repository
         if concurrency is not None:
-            arguments['concurrency'] = concurrency
+            arguments["concurrency"] = concurrency
         return self._runExecutable(
-                self.binPath('meresco-harvester'),
-                processName='harvester',
-                flagOptions=['runOnce'] if runOnce else [],
-                timeoutInSeconds=timeoutInSeconds,
-                **arguments
-            )
+            self.binPath("meresco-harvester"),
+            processName="harvester",
+            flagOptions=["runOnce"] if runOnce else [],
+            timeoutInSeconds=timeoutInSeconds,
+            **arguments
+        )
 
     def startHelperServer(self):
         self._startServer(
-            serviceName='TestHelper',
-            executable=join(mydir, 'helperserver.py'),
-            serviceReadyUrl='http://localhost:%s/ready' % self.helperServerPortNumber,
+            serviceName="TestHelper",
+            executable=join(mydir, "helperserver.py"),
+            serviceReadyUrl="http://localhost:%s/ready" % self.helperServerPortNumber,
             port=self.helperServerPortNumber,
-            directory=self.helperDir
+            directory=self.helperDir,
         )
 
     def startGustosUdpListener(self):
@@ -105,25 +135,29 @@ class HarvesterIntegrationState(IntegrationState):
 
     def startHarvesterInternalServer(self):
         self._startServer(
-            serviceName='Harvester-Internal-Server',
-            executable=self.binPath('meresco-harvester-server'),
-            serviceReadyUrl='http://localhost:%s/info/version' % self.harvesterInternalServerPortNumber,
+            serviceName="Harvester-Internal-Server",
+            executable=self.binPath("meresco-harvester-server"),
+            serviceReadyUrl="http://localhost:%s/info/version"
+            % self.harvesterInternalServerPortNumber,
             port=self.harvesterInternalServerPortNumber,
-            dataPath=join(self.integrationTempdir, 'data'),
+            dataPath=join(self.integrationTempdir, "data"),
             logPath=self.harvesterLogDir,
             statePath=self.harvesterStateDir,
-            externalUrl="http://localhost:9999"
+            externalUrl="http://localhost:9999",
         )
 
     def getLogs(self):
-        header, result = getRequest(self.helperServerPortNumber, '/log', {}, parse=False)
-        return list(self._getLogs(str(result, encoding='utf-8')))
+        header, result = getRequest(
+            self.helperServerPortNumber, "/log", {}, parse=False
+        )
+        return list(self._getLogs(str(result, encoding="utf-8")))
 
     @staticmethod
     def _getLogs(result):
-        for line in (l for l in result.split('\n') if l.strip()):
+        for line in (l for l in result.split("\n") if l.strip()):
             p = urlparse(line)
             yield dict(path=p.path, arguments=parse_qs(p.query))
+
 
 def fileSubstVars(filepath, **kwargs):
     contents = open(filepath).read()

@@ -32,13 +32,14 @@ from stat import S_IWRITE, S_IREAD
 
 ph = PasswordHasher()
 
+
 class PasswordFile2(object):
     def __init__(self, filepath):
         self._storage = _Storage(filepath)
 
     def addUser(self, username, password):
         if self.hasUser(username):
-            raise ValueError('User already exists.')
+            raise ValueError("User already exists.")
         self._storage.set(username, ph.hash(password))
 
     def removeUser(self, username):
@@ -54,11 +55,11 @@ class PasswordFile2(object):
         except VerifyMismatchError:
             return False
         except InvalidHash:
-            raise ValueError(f'Unexpected hash for user {username}, check file!')
+            raise ValueError(f"Unexpected hash for user {username}, check file!")
 
     def setPassword(self, username, password):
         if not self.hasUser(username):
-            raise ValueError('User does not exist.')
+            raise ValueError("User does not exist.")
         self._storage.set(username, ph.hash(password))
 
     def listUsernames(self):
@@ -67,8 +68,10 @@ class PasswordFile2(object):
     def hasUser(self, username):
         return username in self._storage.listkeys()
 
+
 class _Storage(object):
     version = 3
+
     def __init__(self, filepath):
         self._filepath = filepath
         self._loadUsers()
@@ -92,23 +95,23 @@ class _Storage(object):
     def _loadUsers(self):
         if not isfile(self._filepath):
             return {}
-        with open(self._filepath, 'r') as fp:
+        with open(self._filepath, "r") as fp:
             data = load(fp)
-            if not data.get('version') == self.version:
+            if not data.get("version") == self.version:
                 raise ValueError("Unexpected version")
-            return data['users']
+            return data["users"]
 
     def _storeUsers(self, users):
         if not isfile(self._filepath):
-            with open(self._filepath, 'w') as fp:
-                dump({'version': self.version, 'users':{}}, fp)
-        with open(self._filepath, 'r') as fp:
+            with open(self._filepath, "w") as fp:
+                dump({"version": self.version, "users": {}}, fp)
+        with open(self._filepath, "r") as fp:
             data = load(fp)
-            data['users'] = users
-            with open(self._filepath+'~', 'w') as wfp:
+            data["users"] = users
+            with open(self._filepath + "~", "w") as wfp:
                 dump(data, wfp)
-        rename(self._filepath+'~', self._filepath)
+        rename(self._filepath + "~", self._filepath)
         chmod(self._filepath, S_IREAD | S_IWRITE)
 
-__all__ = ['PasswordFile2']
 
+__all__ = ["PasswordFile2"]

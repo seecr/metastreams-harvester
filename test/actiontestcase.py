@@ -42,29 +42,35 @@ from seecr.zulutime import ZuluTime
 
 from contextlib import contextmanager
 
+
 class ActionTestCase(SeecrTestCase):
     def setUp(self):
         SeecrTestCase.setUp(self)
         self.repository = CallTrace("Repository")
-        self.repository.id = 'repository'
-        self.repository.baseurl = 'base:url'
-        self.repository.returnValues['shopClosed'] = False
+        self.repository.id = "repository"
+        self.repository.baseurl = "base:url"
+        self.repository.returnValues["shopClosed"] = False
 
     def testTheWriteLogLineTestMethod(self):
-        self.writeLogLine(2010, 3, 1, token='resumptionToken')
-        self.writeLogLine(2010, 3, 2, token='')
-        self.writeLogLine(2010, 3, 3, exception='Exception')
+        self.writeLogLine(2010, 3, 1, token="resumptionToken")
+        self.writeLogLine(2010, 3, 2, token="")
+        self.writeLogLine(2010, 3, 3, exception="Exception")
 
-        with  self.newHarvesterLog() as h:
+        with self.newHarvesterLog() as h:
             with open(h._state._statsfilepath) as fp:
-                self.assertEqualsWS("""Started: 2010-03-01 12:15:00, Harvested/Uploaded/Deleted/Total: 1/1/0/1, Done: 2010-03-01 12:15:00, ResumptionToken: resumptionToken
+                self.assertEqualsWS(
+                    """Started: 2010-03-01 12:15:00, Harvested/Uploaded/Deleted/Total: 1/1/0/1, Done: 2010-03-01 12:15:00, ResumptionToken: resumptionToken
     Started: 2010-03-02 12:15:00, Harvested/Uploaded/Deleted/Total: 1/1/0/1, Done: 2010-03-02 12:15:00, ResumptionToken:
     Started: 2010-03-03 12:15:00, Harvested/Uploaded/Deleted/Total: 1/1/0/1, Error: <class 'Exception'>: Exception
-    """, fp.read())
+    """,
+                    fp.read(),
+                )
 
     @contextmanager
     def newHarvesterLog(self):
-        state = State(self.tmp_path / 'state', self.tmp_path / 'log', self.repository.id)
+        state = State(
+            self.tmp_path / "state", self.tmp_path / "log", self.repository.id
+        )
         harvesterLog = state.getHarvesterLog()
         try:
             yield harvesterLog
@@ -73,12 +79,16 @@ class ActionTestCase(SeecrTestCase):
 
     def writeMarkDeleted(self, year, month, day):
         with self.newHarvesterLog() as h:
-            h._state.getZTime = lambda: ZuluTime('{}-{}-{}T12:15:00Z'.format(year, month, day))
+            h._state.getZTime = lambda: ZuluTime(
+                "{}-{}-{}T12:15:00Z".format(year, month, day)
+            )
             h.markDeleted()
 
     def writeLogLine(self, year, month, day, token=None, exception=None):
         with self.newHarvesterLog() as h:
-            h._state.getZTime = lambda: ZuluTime('{}-{}-{}T12:15:00Z'.format(year, month, day))
+            h._state.getZTime = lambda: ZuluTime(
+                "{}-{}-{}T12:15:00Z".format(year, month, day)
+            )
 
             h.startRepository()
             h.notifyHarvestedRecord("repo:uploadId1")
@@ -90,4 +100,6 @@ class ActionTestCase(SeecrTestCase):
                     exType, exValue, exTb = exc_info()
                     h.endWithException(exType, exValue, exTb)
             else:
-                h.endRepository(token, h._state.getZTime().display("%Y-%m-%dT%H:%M:%SZ"))
+                h.endRepository(
+                    token, h._state.getZTime().display("%Y-%m-%dT%H:%M:%SZ")
+                )

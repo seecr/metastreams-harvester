@@ -37,8 +37,24 @@
 
 from .saharaobject import SaharaObject
 
+
 class Target(SaharaObject):
     def __init__(self, id):
-        SaharaObject.__init__(self, ['baseurl', 'name', 'username', 'password',
-                                'port', 'path', 'targetType', 'privateKey', 'command', 'hostname', 'oaiEnvelope'], ['delegate'])
+        SaharaObject.__init__(
+            self,
+            [
+                "baseurl",
+                "name",
+                "username",
+                "password",
+                "port",
+                "path",
+                "targetType",
+                "privateKey",
+                "command",
+                "hostname",
+                "oaiEnvelope",
+            ],
+            ["delegate"],
+        )
         self.id = id

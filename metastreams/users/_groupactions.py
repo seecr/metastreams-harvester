@@ -27,18 +27,19 @@ from meresco.html import PostActions
 
 from ._actions import check_and_parse, response
 
+
 class GroupActions(PostActions):
     def __init__(self, **kwargs):
         PostActions.__init__(self, **kwargs)
-        self.registerAction('createGroup', self._createGroup)
-        self.registerAction('updateGroup', self._updateGroup)
-        self.registerAction('updateGroupAdmin', self._updateGroupAdmin)
-        self.registerAction('addUsername', self._addUser)
-        self.registerAction('removeUsername', self._removeUser)
-        self.registerAction('addDomain', self._addDomain)
-        self.registerAction('removeDomain', self._removeDomain)
+        self.registerAction("createGroup", self._createGroup)
+        self.registerAction("updateGroup", self._updateGroup)
+        self.registerAction("updateGroupAdmin", self._updateGroupAdmin)
+        self.registerAction("addUsername", self._addUser)
+        self.registerAction("removeUsername", self._removeUser)
+        self.registerAction("addDomain", self._addDomain)
+        self.registerAction("removeDomain", self._removeDomain)
 
-    @check_and_parse('name', userCheck='admin')
+    @check_and_parse("name", userCheck="admin")
     def _createGroup(self, data, **kwargs):
         if not data.name:
             yield response(False, message="No name given")
@@ -46,21 +47,21 @@ class GroupActions(PostActions):
         newGroup = self.call.newGroup().setName(data.name)
         yield response(True, identifier=newGroup.identifier)
 
-    @check_and_parse('identifier', 'name', 'logoUrl', userCheck='user')
+    @check_and_parse("identifier", "name", "logoUrl", userCheck="user")
     def _updateGroup(self, user, data, **kwargs):
         group, message = self._group(data.identifier)
         if not group:
             yield response(False, message=message)
             return
         if not user.isAdmin() and user.name not in group.usernames:
-            yield response(False, message='Not allowed')
+            yield response(False, message="Not allowed")
             return
-        group.name = data.name or ''
-        group.logoUrl = data.logoUrl or ''
+        group.name = data.name or ""
+        group.logoUrl = data.logoUrl or ""
 
         yield response(True, identifier=group.identifier)
 
-    @check_and_parse('identifier', 'adminCheckbox', userCheck='admin')
+    @check_and_parse("identifier", "adminCheckbox", userCheck="admin")
     def _updateGroupAdmin(self, data, **kwargs):
         group, message = self._group(data.identifier)
         if not group:
@@ -70,19 +71,19 @@ class GroupActions(PostActions):
 
         yield response(True, identifier=group.identifier)
 
-    @check_and_parse('groupId', 'username', userCheck='admin')
+    @check_and_parse("groupId", "username", userCheck="admin")
     def _addUser(self, data, **kwargs):
         group, message = self._group(data.groupId)
         if not group:
             yield response(False, message=message)
             return
         if not data.username:
-            yield response(False, message='No username given')
+            yield response(False, message="No username given")
             return
         group.addUsername(data.username)
         yield response(True, identifier=group.identifier)
 
-    @check_and_parse('groupId', 'username', userCheck='admin')
+    @check_and_parse("groupId", "username", userCheck="admin")
     def _removeUser(self, data, **kwargs):
         group, message = self._group(data.groupId)
         if not group:
@@ -92,19 +93,19 @@ class GroupActions(PostActions):
             group.removeUsername(data.username)
         yield response(True, identifier=group.identifier)
 
-    @check_and_parse('groupId', 'domainId', userCheck='admin')
+    @check_and_parse("groupId", "domainId", userCheck="admin")
     def _addDomain(self, data, **kwargs):
         group, message = self._group(data.groupId)
         if not group:
             yield response(False, message=message)
             return
         if not data.domainId:
-            yield response(False, message='No domainId given')
+            yield response(False, message="No domainId given")
             return
         group.addDomainId(data.domainId)
         yield response(True, identifier=group.identifier)
 
-    @check_and_parse('groupId', 'domainId', userCheck='admin')
+    @check_and_parse("groupId", "domainId", userCheck="admin")
     def _removeDomain(self, data, **kwargs):
         group, message = self._group(data.groupId)
         if not group:
@@ -122,4 +123,5 @@ class GroupActions(PostActions):
         except KeyError:
             return None, "Group not found"
 
-__all__ = ['GroupActions']
+
+__all__ = ["GroupActions"]

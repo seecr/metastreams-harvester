@@ -29,6 +29,7 @@ from os.path import isfile
 
 class UserInfo(object):
     version = 1
+
     def __init__(self, filepath):
         self._filepath = filepath
         if not isfile(self._filepath):
@@ -36,7 +37,7 @@ class UserInfo(object):
 
     def setUserInfo(self, username, data):
         _cur = JsonDict.load(self._filepath)
-        _cur['users'][username] = data
+        _cur["users"][username] = data
         _cur.dump(self._filepath)
 
     def addUserInfo(self, username, data):
@@ -45,8 +46,9 @@ class UserInfo(object):
         self.setUserInfo(username, newData)
 
     def getUserInfo(self, username):
-        result = JsonDict.load(self._filepath)['users'].get(username, {})
-        result['username'] = username
+        result = JsonDict.load(self._filepath)["users"].get(username, {})
+        result["username"] = username
         return result
 
-__all__ = ['UserInfo']
+
+__all__ = ["UserInfo"]

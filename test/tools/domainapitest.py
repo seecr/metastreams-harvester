@@ -27,49 +27,56 @@ from seecr.test import SeecrTestCase
 
 from metastreams.tools.domainapi import DomainApi
 
+
 class DomainApiTest(SeecrTestCase):
     def testRepoKwargs(self):
         repo = {
-                'action': None,
-                'baseurl': 'https://oai.example.org',
-                'collection': 'coll_ection',
-                'complete': True,
-                'continuous': 7200,
-                'identifier': 'repo_id',
-                'maximumIgnore': 0,
-                'metadataPrefix': 'didl_mods',
-                'repositoryGroupId': 'group_id',
-                'set': 'some_set',
-                'shopclosed': [],
-                'use': False,
-                'targetId': 'myTargetId',
-                'mappingId': 'myMappingId',
-                'extra': {
-                    'name': 'Somevalue',
-                    'true': True,
-                    'false': False,
-                }}
-        self.assertEqual({
-                'baseurl': 'https://oai.example.org',
-                'collection': 'coll_ection',
-                'complete': '1',
-                'continuous': 7200,
-                'identifier': 'repo_id',
-                'maximumIgnore': 0,
-                'metadataPrefix': 'didl_mods',
-                'repositoryGroupId': 'group_id',
-                'set': 'some_set',
-                'targetId': 'myTargetId',
-                'mappingId': 'myMappingId',
-                'extra_name': 'Somevalue',
-                'extra_true': '1',
-            }, DomainApi.createUpdateRepositoryKwargs(repo))
+            "action": None,
+            "baseurl": "https://oai.example.org",
+            "collection": "coll_ection",
+            "complete": True,
+            "continuous": 7200,
+            "identifier": "repo_id",
+            "maximumIgnore": 0,
+            "metadataPrefix": "didl_mods",
+            "repositoryGroupId": "group_id",
+            "set": "some_set",
+            "shopclosed": [],
+            "use": False,
+            "targetId": "myTargetId",
+            "mappingId": "myMappingId",
+            "extra": {
+                "name": "Somevalue",
+                "true": True,
+                "false": False,
+            },
+        }
+        self.assertEqual(
+            {
+                "baseurl": "https://oai.example.org",
+                "collection": "coll_ection",
+                "complete": "1",
+                "continuous": 7200,
+                "identifier": "repo_id",
+                "maximumIgnore": 0,
+                "metadataPrefix": "didl_mods",
+                "repositoryGroupId": "group_id",
+                "set": "some_set",
+                "targetId": "myTargetId",
+                "mappingId": "myMappingId",
+                "extra_name": "Somevalue",
+                "extra_true": "1",
+            },
+            DomainApi.createUpdateRepositoryKwargs(repo),
+        )
 
     def testTimeslot(self):
-        self.assertEqual({
-        }, DomainApi.createUpdateRepositoryKwargs({'shopclosed': []}))
-        self.assertEqual({
-            'numberOfTimeslots': '1',
-            'shopclosedBegin_1': '0',
-            'shopclosedEnd_1': '6',
-        }, DomainApi.createUpdateRepositoryKwargs({'shopclosed': ['*:*:0:0-*:*:6:0']}))
+        self.assertEqual({}, DomainApi.createUpdateRepositoryKwargs({"shopclosed": []}))
+        self.assertEqual(
+            {
+                "numberOfTimeslots": "1",
+                "shopclosedBegin_1": "0",
+                "shopclosedEnd_1": "6",
+            },
+            DomainApi.createUpdateRepositoryKwargs({"shopclosed": ["*:*:0:0-*:*:6:0"]}),
+        )

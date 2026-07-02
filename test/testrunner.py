@@ -38,6 +38,7 @@ from time import time
 from traceback import print_exc
 from unittest import TestSuite, TestLoader, TestResult as UnitTestResult
 
+
 class TestResult(UnitTestResult):
     def __init__(self, stream=stdout, errStream=stderr, verbosity=1):
         UnitTestResult.__init__(self)
@@ -50,36 +51,38 @@ class TestResult(UnitTestResult):
         UnitTestResult.startTest(self, test)
         if self.showAll:
             self._errWrite(str(test))
-            self._errWrite(' ... ')
+            self._errWrite(" ... ")
 
     def addError(self, test, err):
         UnitTestResult.addError(self, test, err)
         if self.showAll:
-            self._errWrite('ERROR\n')
+            self._errWrite("ERROR\n")
         elif self.dots:
-            self._errWrite('E')
+            self._errWrite("E")
 
     def addFailure(self, test, err):
         UnitTestResult.addFailure(self, test, err)
         if self.showAll:
-            self._errWrite('FAIL\n')
+            self._errWrite("FAIL\n")
         elif self.dots:
-            self._errWrite('F')
+            self._errWrite("F")
 
     def addSuccess(self, test):
         UnitTestResult.addSuccess(self, test)
         if self.showAll:
-            self._errWrite('ok\n')
+            self._errWrite("ok\n")
         elif self.dots:
-            self._errWrite('.')
+            self._errWrite(".")
 
     def printResult(self, timeTaken):
-        self._write('\n')
-        self._printErrorList('ERROR', self.errors)
-        self._printErrorList('FAIL', self.failures)
+        self._write("\n")
+        self._printErrorList("ERROR", self.errors)
+        self._printErrorList("FAIL", self.failures)
         run = self.testsRun
         self._write(sep2)
-        self._write("Ran %d test%s in %.3fs\n" % (run, run != 1 and "s" or "", timeTaken))
+        self._write(
+            "Ran %d test%s in %.3fs\n" % (run, run != 1 and "s" or "", timeTaken)
+        )
         self._write("\n")
         if not self.wasSuccessful():
             output = "FAILED ("
@@ -87,7 +90,8 @@ class TestResult(UnitTestResult):
             if failed:
                 output += "failures=%d" % failed
             if errored:
-                if failed: output += ", "
+                if failed:
+                    output += ", "
                 output += "errors=%d" % errored
             self._write(output + ")\n")
         else:
@@ -110,18 +114,22 @@ class TestResult(UnitTestResult):
 
 
 class TestGroup(object):
-    def __init__(self, name, classnames=None, groupSetUp=lambda:None, groupTearDown=lambda:None):
+    def __init__(
+        self, name, classnames=None, groupSetUp=lambda: None, groupTearDown=lambda: None
+    ):
         self.name = name
         self._classes = {}
-        for classname in (classnames or []):
+        for classname in classnames or []:
             self._loadClass(classname)
         self._loader = TestLoader()
         self.setUp = groupSetUp
         self.tearDown = groupTearDown
 
     def _loadClass(self, classname):
-        moduleName, className = classname.rsplit('.', 1)
-        cls = getattr(__import__(moduleName, globals(), locals(), [className]), className)
+        moduleName, className = classname.rsplit(".", 1)
+        cls = getattr(
+            __import__(moduleName, globals(), locals(), [className]), className
+        )
         self._classes[className] = cls
 
     def createSuite(self, testnames=None):
@@ -129,7 +137,7 @@ class TestGroup(object):
             testnames = sorted(self._classes.keys())
         suite = TestSuite()
         for testname in testnames:
-            testcase = testname.split('.')
+            testcase = testname.split(".")
             testclass = self._classes.get(testcase[0], None)
             if not testclass:
                 continue
@@ -138,6 +146,7 @@ class TestGroup(object):
             else:
                 suite.addTest(self._loader.loadTestsFromName(testcase[1], testclass))
         return suite
+
 
 class TestRunner(object):
     def __init__(self):
@@ -156,7 +165,7 @@ class TestRunner(object):
             if not suite.countTestCases():
                 continue
             try:
-                group.setUp() 
+                group.setUp()
                 suite.run(testResult)
             except:
                 print_exc()
@@ -166,5 +175,6 @@ class TestRunner(object):
         timeTaken = time() - t0
         testResult.printResult(timeTaken)
 
-sep1 = '=' * 70 + '\n'
-sep2 = '-' * 70 + '\n'
+
+sep1 = "=" * 70 + "\n"
+sep2 = "-" * 70 + "\n"

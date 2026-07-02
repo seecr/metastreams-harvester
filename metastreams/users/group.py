@@ -30,6 +30,7 @@ from meresco.components.json import JsonDict
 
 from uuid import uuid4
 
+
 class GroupStorage(object):
     def __init__(self, stateDir, _newId=None):
         self._stateDir = stateDir
@@ -37,7 +38,11 @@ class GroupStorage(object):
         self._newId = (lambda: str(uuid4())) if _newId is None else _newId
 
     def listGroups(self):
-        return [Group(self._stateDir, g[:-len(GROUP_EXT)]) for g in listdir(self._stateDir) if g.endswith(GROUP_EXT)]
+        return [
+            Group(self._stateDir, g[: -len(GROUP_EXT)])
+            for g in listdir(self._stateDir)
+            if g.endswith(GROUP_EXT)
+        ]
 
     def getGroup(self, identifier):
         result = Group(self._stateDir, identifier)
@@ -57,7 +62,7 @@ class GroupStorage(object):
 
 class Group(object):
     def __init__(self, stateDir, identifier):
-        self._filepath = join(stateDir, identifier + '.group')
+        self._filepath = join(stateDir, identifier + ".group")
         self.exists = isfile(self._filepath)
         self._data = JsonDict(identifier=identifier)
         if self.exists:
@@ -65,7 +70,7 @@ class Group(object):
 
     @property
     def identifier(self):
-        return self._data['identifier']
+        return self._data["identifier"]
 
     def save(self):
         self._data.dump(self._filepath)
@@ -73,31 +78,31 @@ class Group(object):
 
     @property
     def usernames(self):
-        return self._data.get('usernames', [])
+        return self._data.get("usernames", [])
 
     def addUsername(self, name):
-        self._data.setdefault('usernames', []).append(name)
+        self._data.setdefault("usernames", []).append(name)
         return self.save()
 
     def removeUsername(self, name):
-        self._data['usernames'] = [u for u in self.usernames if u != name]
+        self._data["usernames"] = [u for u in self.usernames if u != name]
         return self.save()
 
     @property
     def domainIds(self):
-        return self._data.get('domainIds', [])
+        return self._data.get("domainIds", [])
 
     def addDomainId(self, domainId):
-        self._data.setdefault('domainIds', []).append(domainId)
+        self._data.setdefault("domainIds", []).append(domainId)
         return self.save()
 
     def removeDomainId(self, domainId):
-        self._data['domainIds'] = [d for d in self.domainIds if d != domainId]
+        self._data["domainIds"] = [d for d in self.domainIds if d != domainId]
         return self.save()
 
     @property
     def groupInfo(self):
-        return self._data.get('info', {})
+        return self._data.get("info", {})
 
     def updateGroupInfo(self, data):
         cur = self.groupInfo
@@ -105,17 +110,20 @@ class Group(object):
         return self.setGroupInfo(cur)
 
     def setGroupInfo(self, data):
-        self._data['info'] = data
+        self._data["info"] = data
         return self.save()
 
     def _groupInfo(name, default=None):
         return lambda s: s.groupInfo.get(name, default)
+
     def _setGroupInfo(name, fn=lambda x: x):
         return lambda s, v: s.updateGroupInfo({name: fn(v)})
 
-    adminGroup = property(_groupInfo('adminGroup', False), _setGroupInfo('adminGroup', bool))
-    name = property(_groupInfo('name', ''), _setGroupInfo('name'))
-    logoUrl = property(_groupInfo('logoUrl'), _setGroupInfo('logoUrl'))
+    adminGroup = property(
+        _groupInfo("adminGroup", False), _setGroupInfo("adminGroup", bool)
+    )
+    name = property(_groupInfo("name", ""), _setGroupInfo("name"))
+    logoUrl = property(_groupInfo("logoUrl"), _setGroupInfo("logoUrl"))
 
     def setName(self, name):
         self.name = name
@@ -123,6 +131,7 @@ class Group(object):
 
     # adminGroup = property(lambda self: self.groupInfo.get('adminGroup', False), lambda self, v: self.updateGroupInfo({'adminGroup': bool(v)}))
 
-GROUP_EXT = '.group'
+
+GROUP_EXT = ".group"
 
 __all__ = ["GroupStorage"]

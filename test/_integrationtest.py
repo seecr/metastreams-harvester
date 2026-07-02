@@ -27,22 +27,24 @@
 ## end license ##
 
 from os import getuid
+
 assert getuid() != 0, "Do not run tests as 'root'"
 
-from seecrdeps import includeParentAndDeps       #DO_NOT_DISTRIBUTE
-includeParentAndDeps(__file__, scanForDeps=True) #DO_NOT_DISTRIBUTE
+from seecrdeps import includeParentAndDeps  # DO_NOT_DISTRIBUTE
+
+includeParentAndDeps(__file__, scanForDeps=True)  # DO_NOT_DISTRIBUTE
 
 from seecr.test.testrunner import TestRunner
 from integration import HarvesterIntegrationState
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     runner = TestRunner()
     HarvesterIntegrationState(
-        'default',
+        "default",
         tests=[
-            'integration.harvestertest.HarvesterTest',
-            'integration.internalservertest.InternalServerTest',
+            "integration.harvestertest.HarvesterTest",
+            "integration.internalservertest.InternalServerTest",
         ],
-        fastMode=runner.fastMode).addToTestRunner(runner)
+        fastMode=runner.fastMode,
+    ).addToTestRunner(runner)
     runner.run()
-
